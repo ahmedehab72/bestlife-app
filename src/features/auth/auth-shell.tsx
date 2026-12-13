@@ -13,7 +13,11 @@ type Props = {
 /** Common layout for the form screens: back button, serif title, subtitle, content. */
 export function AuthShell({ title, subtitle, hideBack, footer, children }: Props) {
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      className="bg-background"
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <Screen footer={footer}>
         <Header hideBack={hideBack} />
         <View className="mb-8 mt-2 gap-2">

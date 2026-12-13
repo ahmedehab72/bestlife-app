@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { ImageBackground, Pressable, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Logo, Text } from "@/components/ui";
@@ -10,11 +10,16 @@ export default function Welcome() {
   const router = useRouter();
 
   return (
-    <ImageBackground source={IMAGES["bg-landing"]} resizeMode="cover" className="flex-1">
-      <View className="absolute inset-0 bg-forest/75" />
-      <SafeAreaView className="flex-1 justify-between px-5 pb-4" edges={["top", "bottom"]}>
-        <View />
-        <View className="items-center gap-4">
+    <View style={{ flex: 1 }} className="bg-forest">
+      <Image
+        source={IMAGES["bg-landing"]}
+        resizeMode="cover"
+        accessible={false}
+        style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
+      />
+      <View pointerEvents="none" className="absolute inset-0 bg-forest/75" />
+      <SafeAreaView style={{ flex: 1 }} className="px-5 pb-4" edges={["top", "bottom"]}>
+        <View style={{ flex: 1 }} className="items-center justify-center gap-4">
           <Logo size={120} variant="light" />
           <Text variant="display" tone="inverse">
             BestLife
@@ -28,6 +33,6 @@ export default function Welcome() {
           </Pressable>
         </View>
       </SafeAreaView>
-    </ImageBackground>
+    </View>
   );
 }

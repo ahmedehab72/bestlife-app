@@ -15,10 +15,10 @@ export type ScreenProps = {
 /** Standard screen wrapper: safe area + cream background + horizontal padding. */
 export function Screen({ children, scroll = true, footer, className }: ScreenProps) {
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1 }} className="bg-background" edges={["top", "bottom"]}>
       {scroll ? (
         <ScrollView
-          className="flex-1"
+          style={{ flex: 1 }}
           contentContainerClassName={cn("px-5 pb-6", className)}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

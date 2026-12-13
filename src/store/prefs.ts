@@ -9,8 +9,8 @@ export type Cup = { id: string; name: string; ml: number };
 export type ScheduledWorkout = {
   id: string;
   exerciseId: string;
-  /** 0 = Sunday … 6 = Saturday */
-  weekday: number;
+  /** "YYYY-MM-DD" */
+  date: string;
   /** "HH:mm" */
   time: string;
   reminder: boolean;
@@ -20,6 +20,9 @@ type PrefsState = {
   cups: Cup[];
   addCup: (name: string, ml: number) => void;
   removeCup: (id: string) => void;
+
+  favoriteExercises: string[];
+  toggleFavoriteExercise: (id: string) => void;
 
   favoriteFoods: string[];
   toggleFavorite: (foodId: string) => void;
@@ -49,6 +52,14 @@ export const usePrefs = create<PrefsState>()(
       addCup: (name, ml) => set((s) => ({ cups: [...s.cups, { id: uid(), name, ml }] })),
       removeCup: (id) => set((s) => ({ cups: s.cups.filter((c) => c.id !== id) })),
 
+      favoriteExercises: [],
+      toggleFavoriteExercise: (id) =>
+        set((s) => ({
+          favoriteExercises: s.favoriteExercises.includes(id)
+            ? s.favoriteExercises.filter((f) => f !== id)
+            : [...s.favoriteExercises, id],
+        })),
+
       favoriteFoods: [],
       toggleFavorite: (foodId) =>
         set((s) => ({
@@ -72,6 +83,6 @@ export const usePrefs = create<PrefsState>()(
       goalCelebratedOn: null,
       markGoalCelebrated: (date) => set({ goalCelebratedOn: date }),
     }),
-    persistOptions("prefs"),
+    persistOptions("prefs", { version: 2, migrate: (state) => ({ ...(state as object), schedule: [] }) as never }),
   ),
 );

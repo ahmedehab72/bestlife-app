@@ -50,6 +50,8 @@ export type Exercise = {
   /** Rough kcal burned for the default duration. */
   kcal: number;
   description: string;
+  /** Key into `data/images.ts`. Falls back to the category photo. */
+  image?: string;
 };
 
 export type WorkoutLog = {

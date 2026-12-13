@@ -1,18 +1,22 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Pause, Play, SkipForward, Square } from "lucide-react-native";
+import { ChevronLeft, SkipForward } from "lucide-react-native";
 import { useEffect, useMemo } from "react";
 import { Alert, Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Icon, ProgressRing, Screen, Text } from "@/components/ui";
-import { getExercise } from "@/data/exercises";
+import { Photo } from "@/components/photo";
+import { Button, Icon, ProgressRing, Text } from "@/components/ui";
+import { exerciseImage, getExercise } from "@/data/exercises";
 import { getRoutine } from "@/data/routines";
 import { useWorkoutClock } from "@/features/train/use-workout-clock";
-import { cn } from "@/lib/cn";
 import { haptics } from "@/lib/haptics";
+
+const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" } as const;
 
 export default function WorkoutPlayer() {
   useKeepAwake();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const exercise = getExercise(id);
@@ -69,67 +73,84 @@ export default function WorkoutPlayer() {
     ]);
   };
 
+  const totalRemaining = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+  const mmss = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+
   return (
-    <Screen scroll={false} className="items-center justify-between py-6">
-      <View className="items-center gap-1">
-        <Text variant="caption" tone="muted">
-          {exercise.name}
-        </Text>
-        <Text variant="label" tone="muted">
-          Exercise {workNumber}/{works.length}
-        </Text>
+    <View className="flex-1 bg-background">
+      <View>
+        <Photo name="hero-player" className="h-[260px] w-full rounded-b-[36px] bg-line" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={stop}
+          style={{ top: insets.top + 8 }}
+          className="absolute left-5 size-11 items-center justify-center rounded-full bg-surface/90 active:opacity-70"
+        >
+          <Icon icon={ChevronLeft} size={22} />
+        </Pressable>
       </View>
 
-      <View className="items-center gap-8">
-        <ProgressRing
-          size={260}
-          strokeWidth={16}
-          rings={[{ progress: (elapsed - start) / segMs, color: move.kind === "work" ? "pink" : "sage" }]}
-        >
-          <View className="items-center">
-            <Text variant="display" className="text-[64px] leading-[72px]">
-              {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}
-            </Text>
-          </View>
-        </ProgressRing>
+      <View className="flex-1 items-center justify-between px-5 pb-4 pt-5">
         <View className="items-center gap-1">
-          <Text variant="h1" className="text-center">
+          <Text variant="caption" tone="muted">
+            Exercise {workNumber}/{works.length}
+          </Text>
+          <Text variant="h2" className="text-center">
             {move.kind === "rest" ? "Rest" : move.name}
           </Text>
-          <Text tone="muted">{upNext ? `Up next: ${upNext.name}` : "Last one — finish strong!"}</Text>
         </View>
-      </View>
 
-      <View className="flex-row items-center gap-8">
-        <RoundButton label="Stop" icon={Square} onPress={stop} />
-        <RoundButton
-          label={running ? "Pause" : "Resume"}
-          icon={running ? Pause : Play}
-          big
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={running ? "Pause" : "Resume"}
           onPress={() => {
             haptics.tap();
             if (running) pause();
             else resume();
           }}
-        />
-        <RoundButton label="Next" icon={SkipForward} onPress={() => seek(ends[index])} />
+        >
+          <ProgressRing
+            size={170}
+            strokeWidth={12}
+            rings={[{ progress: (elapsed - start) / segMs, color: move.kind === "work" ? "pink" : "sage" }]}
+          >
+            <View className="items-center">
+              <Text variant="display">{mmss(remaining)}</Text>
+              <Text variant="caption" tone="muted">
+                {running ? "Tap to pause" : "Paused"}
+              </Text>
+            </View>
+          </ProgressRing>
+        </Pressable>
+
+        <Text variant="label" tone="muted">
+          Total remaining {mmss(totalRemaining)}
+        </Text>
+
+        <View className="w-full flex-row gap-3">
+          <Button label="Stop" variant="secondary" className="flex-1" onPress={stop} />
+          <Button label="Next Training" className="flex-1" icon={SkipForward} onPress={() => seek(ends[index])} />
+        </View>
+
+        {upNext ? (
+          <View className="w-full gap-2">
+            <Text variant="label">Up Next</Text>
+            <View className="flex-row items-center gap-3 rounded-card border border-line bg-surface p-3">
+              <Photo name={exerciseImage(exercise)} className="size-14 rounded-2xl bg-line" />
+              <View className="flex-1 gap-0.5">
+                <Text variant="label" numberOfLines={1}>
+                  {upNext.name}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {upNext.seconds}s | {LEVEL_LABEL[exercise.level]}
+                </Text>
+              </View>
+            </View>
+          </View>
+        ) : null}
       </View>
-    </Screen>
+    </View>
   );
 }
 
-function RoundButton({ label, icon, onPress, big }: { label: string; icon: typeof Play; onPress: () => void; big?: boolean }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      className={cn(
-        "items-center justify-center rounded-full active:opacity-80",
-        big ? "size-24 bg-pink" : "size-16 border border-line bg-surface",
-      )}
-    >
-      <Icon icon={icon} size={big ? 36 : 24} />
-    </Pressable>
-  );
-}

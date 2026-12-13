@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 
 import { useOnboardingDraft } from "@/features/onboarding/draft";
 import { StepShell, TOTAL_STEPS } from "@/features/onboarding/step-shell";
-import { NotificationsActions, STEPS } from "@/features/onboarding/steps";
+import { STEPS } from "@/features/onboarding/steps";
 
 export default function OnboardingStep() {
   const router = useRouter();
@@ -11,7 +11,7 @@ export default function OnboardingStep() {
   const config = STEPS[n - 1];
   const draft = useOnboardingDraft();
 
-  if (!config) return <Redirect href="/start" />;
+  if (!config) return <Redirect href={{ pathname: "/[step]", params: { step: "1" } }} />;
 
   const next = () => {
     if (n >= TOTAL_STEPS) router.push("/plan-ready");
@@ -19,19 +19,18 @@ export default function OnboardingStep() {
   };
 
   const { Component } = config;
+  const nextLabel = n >= TOTAL_STEPS ? "Finish Steps" : "Next Step";
 
   return (
     <StepShell
       step={n}
       title={config.title}
-      subtitle={config.subtitle}
       scroll={!config.fixed}
-      custom={config.custom}
+      noFooter={n >= 3 && n <= 5}
       disabled={config.valid ? !config.valid(draft) : false}
       onNext={next}
     >
-      <Component />
-      {config.custom ? <NotificationsActions onDone={next} /> : null}
+      <Component onNext={next} nextLabel={nextLabel} />
     </StepShell>
   );
 }

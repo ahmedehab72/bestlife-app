@@ -22,10 +22,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
-      <Tabs.Screen name="index" options={{ title: "Today" }} />
-      <Tabs.Screen name="train" options={{ title: "Train" }} />
-      <Tabs.Screen name="nutrition" options={{ title: "Nutrition" }} />
-      <Tabs.Screen name="progress" options={{ title: "Progress" }} />
+      <Tabs.Screen name="index" options={{ title: "Home" }} />
+      <Tabs.Screen name="meal-plans" options={{ title: "Meal Plans" }} />
+      <Tabs.Screen name="exercise" options={{ title: "Exercise" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );

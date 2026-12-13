@@ -8,7 +8,7 @@ import { AuthShell } from "@/features/auth/auth-shell";
 import { completeLogin } from "@/features/auth/login-flow";
 import { PasswordInput } from "@/features/auth/password-input";
 import { SocialButtons } from "@/features/auth/social-buttons";
-import { fakeRequest, validateEmail, validatePassword } from "@/features/auth/validation";
+import { fakeRequest, validateEmailOrPhone, validatePassword } from "@/features/auth/validation";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -17,7 +17,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
-    const next = { email: validateEmail(email), password: validatePassword(password) };
+    const next = { email: validateEmailOrPhone(email), password: validatePassword(password) };
     setErrors(next);
     if (next.email || next.password) return;
     setLoading(true);
@@ -26,11 +26,14 @@ export default function Login() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to pick up where you left off.">
+    <AuthShell
+      title={<>Welcome To <Text variant="h1" tone="accent">BestLife</Text></>}
+      subtitle="Hello There, Please Sign In To Continue"
+    >
       <Input
-        label="Email"
+        label="Email Or Phone"
         icon={Mail}
-        placeholder="you@example.com"
+        placeholder="you@example.com or phone"
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -54,13 +57,13 @@ export default function Login() {
           </Text>
         </Link>
       </View>
-      <Button label="Log in" block loading={loading} onPress={submit} />
+      <Button label="Login" block loading={loading} onPress={submit} />
       <SocialButtons />
       <View className="flex-row justify-center gap-1">
-        <Text tone="muted">New here?</Text>
+        <Text>Don&apos;t Have Account?</Text>
         <Link href="/sign-up">
           <Text variant="label" tone="accent">
-            Create an account
+            Register
           </Text>
         </Link>
       </View>

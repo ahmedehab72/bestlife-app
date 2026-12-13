@@ -52,12 +52,7 @@ const toMinutes = (hhmm: string) => {
 type Slot = { title: string; body: string; minutes: number; days: number[] };
 
 /** Everything that should fire, expressed as (minute-of-day, days). */
-export function buildSlots(
-  reminders: Reminder[],
-  schedule: ScheduledWorkout[],
-  wake: string,
-  sleep: string,
-): Slot[] {
+export function buildSlots(reminders: Reminder[], wake: string, sleep: string): Slot[] {
   const slots: Slot[] = [];
 
   for (const r of reminders) {
@@ -78,11 +73,6 @@ export function buildSlots(
     }
   }
 
-  for (const s of schedule) {
-    if (!s.reminder) continue;
-    const name = getExercise(s.exerciseId)?.name ?? "Workout";
-    slots.push({ title: "Scheduled workout", body: `${name} is up next.`, minutes: toMinutes(s.time), days: [s.weekday] });
-  }
   return slots;
 }
 
@@ -98,7 +88,20 @@ export async function syncReminders(
   if (!(await hasNotificationPermission())) return;
   await ensureChannel();
 
-  for (const slot of buildSlots(reminders, schedule, wake, sleep)) {
+  // One-off reminders for scheduled workouts (a specific date and time).
+  for (const s of schedule) {
+    if (!s.reminder) continue;
+    const [h, m] = s.time.split(":").map(Number);
+    const when = new Date(`${s.date}T00:00:00`);
+    when.setHours(h, m, 0, 0);
+    if (when.getTime() <= Date.now()) continue;
+    await Notifications.scheduleNotificationAsync({
+      content: { title: "Scheduled workout", body: `${getExercise(s.exerciseId)?.name ?? "Workout"} is up next.` },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
+    });
+  }
+
+  for (const slot of buildSlots(reminders, wake, sleep)) {
     const hour = Math.floor(slot.minutes / 60);
     const minute = slot.minutes % 60;
     const content = { title: slot.title, body: slot.body };

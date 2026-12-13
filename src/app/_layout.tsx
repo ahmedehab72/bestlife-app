@@ -71,7 +71,10 @@ export default function RootLayout() {
           <Stack.Screen name="add-food" options={{ presentation: "modal" }} />
           <Stack.Screen name="food/[id]" />
           <Stack.Screen name="meal/[id]" />
-          <Stack.Screen name="meal-plans" />
+          <Stack.Screen name="today" />
+          <Stack.Screen name="dashboard" />
+          <Stack.Screen name="progress" />
+          <Stack.Screen name="water" />
           <Stack.Screen name="stats/[kind]" />
           <Stack.Screen name="weight" />
           <Stack.Screen name="streak" />

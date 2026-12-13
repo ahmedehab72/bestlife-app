@@ -1,22 +1,18 @@
-import { useRouter } from "expo-router";
-import { Award, Droplet, Dumbbell, Flame, Footprints, HeartPulse, MoonStar, Scale, TrendingUp, Utensils } from "lucide-react-native";
+import { Droplet, Dumbbell, Footprints, HeartPulse, MoonStar, Utensils } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { ListRow, Screen, SegmentedControl, StatTile, Text } from "@/components/ui";
+import { Header, Screen, SegmentedControl, StatTile, Text } from "@/components/ui";
 import { lastDays, RANGE_DAYS, summarize, type Range } from "@/lib/stats";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
-import { useStreaks } from "@/store/selectors";
 import { useUnits } from "@/store/settings";
 
 const dash = (n: number, unit = "") => (n > 0 ? `${n.toLocaleString("en-US")}${unit}` : "—");
 
-export default function Progress() {
-  const router = useRouter();
+export default function Dashboard() {
   const logs = useDailyLog((s) => s.logs);
   const goals = useGoals((s) => s.goals);
-  const { current } = useStreaks();
   const { volumeUnit, volNum } = useUnits();
   const [range, setRange] = useState<Range>("week");
 
@@ -24,8 +20,8 @@ export default function Progress() {
   const per = range === "today" ? "" : "avg / day";
 
   return (
-    <Screen className="gap-6 pb-32 pt-4">
-      <Text variant="h1">Progress</Text>
+    <Screen className="gap-6">
+      <Header title="Dashboard" />
       <SegmentedControl
         options={[
           { value: "today", label: "Today" },
@@ -56,20 +52,6 @@ export default function Progress() {
         </View>
       </View>
 
-      <View className="gap-3">
-        <Text variant="h3">Stats</Text>
-        <ListRow icon={Droplet} iconTone="water" title="Water" subtitle="Weekly intake and goal days" onPress={() => router.push({ pathname: "/stats/[kind]", params: { kind: "water" } })} />
-        <ListRow icon={Utensils} iconTone="food" title="Food" subtitle="Calories and macros" onPress={() => router.push({ pathname: "/stats/[kind]", params: { kind: "food" } })} />
-        <ListRow icon={Dumbbell} iconTone="pink" title="Training" subtitle="Minutes, calories burned, workouts" onPress={() => router.push({ pathname: "/stats/[kind]", params: { kind: "train" } })} />
-      </View>
-
-      <View className="gap-3">
-        <Text variant="h3">Your journey</Text>
-        <ListRow icon={Flame} iconTone="pink" title="Streak" value={`${current} ${current === 1 ? "day" : "days"}`} onPress={() => router.push("/streak")} />
-        <ListRow icon={Scale} iconTone="sage" title="Weight" subtitle="Current → target" onPress={() => router.push("/weight")} />
-        <ListRow icon={Award} iconTone="food" title="Achievements" subtitle="Badges you've unlocked" onPress={() => router.push("/achievements")} />
-        <ListRow icon={TrendingUp} iconTone="water" title="Workout history" onPress={() => router.push("/workout-history")} />
-      </View>
     </Screen>
   );
 }

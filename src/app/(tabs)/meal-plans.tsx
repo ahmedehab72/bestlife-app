@@ -1,0 +1,99 @@
+import { Plus } from "lucide-react-native";
+import { useState } from "react";
+import { ScrollView, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { Photo } from "@/components/photo";
+import { Button, Card, Chip, SegmentedControl, Text, useToast } from "@/components/ui";
+import { getFood } from "@/data/foods";
+import { MEAL_PLANS, type MealPlan } from "@/data/meal-plans";
+import { FoodHome } from "@/features/food/food-home";
+import { mealLabel } from "@/features/food/meal-types";
+import { haptics } from "@/lib/haptics";
+import { totalsFor } from "@/lib/nutrition";
+import { useDailyLog } from "@/store/daily-log";
+import { useUser } from "@/store/user";
+
+/** Meal Plans tab: suggested plans (with photos) and today's food diary. */
+export default function MealPlans() {
+  const toast = useToast();
+  const goal = useUser((s) => s.user?.goal ?? "maintain");
+  const [section, setSection] = useState<"plans" | "today">("plans");
+
+  const plans = MEAL_PLANS.filter((p) => p.goals.includes(goal));
+  const featured = MEAL_PLANS.filter((p) => p.image);
+  const others = plans.filter((p) => !p.image);
+
+  const add = (plan: MealPlan) => {
+    const { addFoodToMeal } = useDailyLog.getState();
+    for (const it of plan.items) addFoodToMeal(plan.type, it.foodId, it.servings);
+    haptics.success();
+    toast.show({ message: `${plan.name} added to ${mealLabel(plan.type).toLowerCase()}` });
+    setSection("today");
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+      <ScrollView contentContainerClassName="gap-5 px-5 pb-36 pt-2" showsVerticalScrollIndicator={false}>
+        <Text variant="h1">Meal Plans</Text>
+        <SegmentedControl
+          options={[
+            { value: "plans", label: "Plans" },
+            { value: "today", label: "Today" },
+          ]}
+          value={section}
+          onChange={setSection}
+        />
+
+        {section === "today" ? (
+          <FoodHome />
+        ) : (
+          <>
+            <View className="gap-4">
+              {featured.map((p) => (
+                <View key={p.id} className="gap-3">
+                  <Photo name={p.image ?? ""} className="h-[170px] w-full rounded-card bg-line" />
+                  <View className="flex-row items-center justify-between gap-3">
+                    <View className="flex-1 gap-0.5">
+                      <Text variant="h3" numberOfLines={2}>
+                        {p.name}
+                      </Text>
+                      <Text variant="caption" tone="muted">
+                        {totalsFor(p.items).calories} Kcal
+                      </Text>
+                    </View>
+                    <Button label="Add" icon={Plus} size="sm" onPress={() => add(p)} />
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            <Text variant="h3">For your goal</Text>
+            <View className="gap-3">
+              {others.map((p) => {
+                const t = totalsFor(p.items);
+                return (
+                  <Card key={p.id} className="gap-3">
+                    <View className="flex-row items-start justify-between gap-3">
+                      <View className="flex-1 gap-1">
+                        <Text variant="h3">{p.name}</Text>
+                        <Text variant="bodySm" tone="muted">
+                          {p.items.map((i) => getFood(i.foodId)?.name).join(" · ")}
+                        </Text>
+                      </View>
+                      <Chip label={mealLabel(p.type)} selected />
+                    </View>
+                    <Text variant="label" tone="muted">
+                      {t.calories} kcal · {t.macros.protein}P · {t.macros.carbs}C · {t.macros.fat}F
+                    </Text>
+                    <Button label="Add to today" icon={Plus} variant="soft" size="md" block onPress={() => add(p)} />
+                  </Card>
+                );
+              })}
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

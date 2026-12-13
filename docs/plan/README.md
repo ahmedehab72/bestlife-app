@@ -29,13 +29,13 @@
 | 02 | [App Foundation](02-app-foundation.md) | الـ navigation، الـ mock data، الـ state | — | 🟡 |
 | 03 | [Today](03-today.md) | الشاشة الرئيسية (ملخص اليوم) | — | 🟡 |
 | 04 | [Auth](04-auth.md) | Splash، Login، Sign up، OTP، Forgot | — | 🟡 |
-| 05 | [Onboarding](05-onboarding.md) | الـ 12 خطوة + Plan ready | — | 🟡 |
+| 05 | [Onboarding](05-onboarding.md) | 7 خطوات (زي الفيجما) + Let's Get Started | — | 🟡 |
 | 06 | [Train](06-train.md) | التمارين، الـ Workout player، الجدولة | — | 🟡 |
 | 07 | [Water](07-water.md) | تتبع المية والمشروبات | — | 🟡 |
 | 08 | [Food](08-food.md) | تتبع الأكل والسعرات والماكروز | — | 🟡 |
 | 09 | [Progress](09-progress.md) | Dashboard، Stats، Streak، Achievements | — | 🟡 |
 | 10 | [Profile & Settings](10-profile-settings.md) | البروفايل، الإعدادات، التذكيرات، الإشعارات | — | 🟡 |
-| 11 | [States & Polish](11-states-polish.md) | Empty/loading states، Animations، Prototype | ⬜ | ⬜ |
+| 11 | [States & Polish](11-states-polish.md) | Empty/loading states، Animations، Prototype | — | 🟡 |
 | 12 | [Later](12-later.md) | فيتشرز متأجلة بعد الـ MVP | ⏸️ | ⏸️ |
 
 ---
@@ -71,3 +71,18 @@ DailyLog    → (لكل يوم)
   ├─ drinks[]     نوع، كمية، نسبة ترطيب، كافيين، وقت
   └─ meals[]      نوع الوجبة، أكلات، سعرات، ماكروز، وقت
 ```
+
+
+## ملاحظة: مواءمة مع تصميم HealthSync (Figma)
+
+بعد المراجعة اتعدّل التخطيط والصور واللوجيك ليطابق ملف HealthSync مع الإبقاء على ألوان BestLife الفاتحة:
+
+- **التابات (4):** Home · Meal Plans · Exercise · Profile. الـ Today القديمة بقت `/today`، والـ Dashboard `/dashboard`، وMy Progress `/progress`، والمية `/water` (من الـ drawer).
+- **Drawer** في `components/app-drawer.tsx` يُفتح من Home.
+- **Home:** بانر، Select Your Goal، Category بصور دايرية، كروت تمارين ووجبات بصور.
+- **Exercise:** قائمة بفلاتر (Cardio/Legs/Back/Chest…) وChecklist، و"Next" يودّي لـ Schedule بالتمارين المختارة.
+- **Schedule:** تاريخ فعلي + وقت + Set Reminder (إشعار لمرة واحدة بالتاريخ).
+- **Player:** صورة علوية، حلقة تايمر، Stop / Next Training، وUp Next.
+- **Onboarding:** 7 خطوات، وصفحة Start بصورة. صور الفيجما في `assets/images/healthsync/`.
+
+لسه محتاج مراجعة على جهاز: ماجرّبتش حاجة على محاكي/موبايل.

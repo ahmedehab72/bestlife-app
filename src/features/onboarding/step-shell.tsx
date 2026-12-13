@@ -1,47 +1,48 @@
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
-import { Button, Header, ProgressBar, Screen, Text } from "@/components/ui";
+import { Button, Header, Screen, Text } from "@/components/ui";
 
-export const TOTAL_STEPS = 12;
+export const TOTAL_STEPS = 7;
 
 type Props = {
   step: number;
   title: string;
-  subtitle?: string;
-  /** Disables Continue (invalid input). */
-  disabled?: boolean;
-  /** Hide the Skip link and default footer (the step renders its own actions). */
-  custom?: boolean;
+  /** Hide the default "Next Step" footer (the step renders its own button). */
+  noFooter?: boolean;
   scroll?: boolean;
+  disabled?: boolean;
   onNext: () => void;
   children: React.ReactNode;
 };
 
-/** Progress (x/12) + back + Skip + Continue around every onboarding step. */
-export function StepShell({ step, title, subtitle, disabled, custom, scroll = true, onNext, children }: Props) {
+/** "Step 1 Of 7" · back · Skip · title · content · Next Step (as in the HealthSync design). */
+export function StepShell({ step, title, noFooter, scroll = true, disabled, onNext, children }: Props) {
   const router = useRouter();
+  const last = step >= TOTAL_STEPS;
 
   return (
     <Screen
       scroll={scroll}
-      footer={custom ? undefined : <Button label="Continue" block disabled={disabled} onPress={onNext} />}
+      footer={
+        noFooter ? undefined : <Button label={last ? "Finish Steps" : "Next Step"} block disabled={disabled} onPress={onNext} />
+      }
     >
       <Header
         onBack={() => router.back()}
         right={
-          custom ? null : <Button label="Skip" variant="ghost" size="sm" onPress={onNext} />
+          <Pressable accessibilityRole="button" onPress={onNext} hitSlop={10}>
+            <Text variant="label" tone="accent">
+              Skip
+            </Text>
+          </Pressable>
         }
       />
-      <View className="gap-2 pb-4">
-        <Text variant="caption" tone="muted">
-          Step {step} of {TOTAL_STEPS}
+      <View className="mb-6 gap-1">
+        <Text variant="bodySm">
+          Step <Text variant="bodySm" tone="accent">{step}</Text> Of {TOTAL_STEPS}
         </Text>
-        <ProgressBar progress={step / TOTAL_STEPS} />
-      </View>
-      <View className="mb-6 mt-2 gap-2">
         <Text variant="h1">{title}</Text>
-        {subtitle ? <Text tone="muted">{subtitle}</Text> : null}
       </View>
       {children}
     </Screen>

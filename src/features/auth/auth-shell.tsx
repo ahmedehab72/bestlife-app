@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { Header, Screen, Text } from "@/components/ui";
 
 type Props = {
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   hideBack?: boolean;
   footer?: React.ReactNode;

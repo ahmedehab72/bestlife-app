@@ -6,10 +6,14 @@ export type MealPlan = {
   type: MealType;
   goals: GoalType[];
   items: { foodId: string; servings: number }[];
+  /** Photo shown on the featured cards. */
+  image?: string;
 };
 
 /** Suggested meals shown on the Meal plans screen. */
 export const MEAL_PLANS: MealPlan[] = [
+  { id: "p-greek", name: "Greek Salad With Lettuce, Green Onion", type: "lunch", goals: ["lose", "maintain"], image: "meal-greek-salad", items: [{ foodId: "salad", servings: 1 }, { foodId: "tomato", servings: 1 }, { foodId: "olive-oil", servings: 1 }] },
+  { id: "p-veg", name: "Salad Of Fresh Vegetables", type: "dinner", goals: ["lose", "maintain", "gain"], image: "meal-veg-salad", items: [{ foodId: "salad", servings: 1 }, { foodId: "cucumber", servings: 1 }, { foodId: "tuna", servings: 1 }, { foodId: "olive-oil", servings: 1 }] },
   { id: "p-oats", name: "Oats & banana bowl", type: "breakfast", goals: ["lose", "maintain"], items: [{ foodId: "oats", servings: 1 }, { foodId: "banana", servings: 1 }, { foodId: "honey", servings: 1 }] },
   { id: "p-eggs", name: "Omelette & toast", type: "breakfast", goals: ["maintain", "gain"], items: [{ foodId: "omelette", servings: 1 }, { foodId: "toast", servings: 2 }, { foodId: "tomato", servings: 1 }] },
   { id: "p-foul", name: "Foul & baladi bread", type: "breakfast", goals: ["maintain", "gain"], items: [{ foodId: "foul", servings: 1 }, { foodId: "baladi-bread", servings: 1 }] },

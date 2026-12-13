@@ -54,7 +54,7 @@ export function QuickAdd() {
           variant="secondary"
           size="md"
           className="flex-1"
-          onPress={() => router.push("/train")}
+          onPress={() => router.push("/exercise")}
         />
       </View>
     </View>

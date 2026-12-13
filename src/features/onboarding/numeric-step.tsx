@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { NumPad, SegmentedControl, Text } from "@/components/ui";
+import { Button, NumPad, SegmentedControl, Text } from "@/components/ui";
 
 export type UnitDef = {
   id: string;
@@ -21,14 +21,16 @@ type Props = {
   /** Allowed range, in the canonical unit. */
   min: number;
   max: number;
-  /** Extra line under the number, e.g. "≈ 5 ft 7 in". */
+  /** Extra line under the box, e.g. "≈ 5 ft 7 in". */
   hint?: (base: number) => string | undefined;
+  nextLabel: string;
+  onNext: () => void;
 };
 
 const format = (n: number) => String(Math.round(n * 10) / 10);
 
-/** Big number + unit switch + NumPad. The draft always stores the metric value. */
-export function NumericStep({ value, onChange, units, unit, onUnitChange, min, max, hint }: Props) {
+/** Layout from the design: unit switch → "88 | Kg" box → Next button → full-width number pad. */
+export function NumericStep({ value, onChange, units, unit, onUnitChange, min, max, hint, nextLabel, onNext }: Props) {
   const def = units.find((u) => u.id === unit) ?? units[0];
   const [text, setText] = useState(() => format(def.fromBase(value)));
 
@@ -40,8 +42,8 @@ export function NumericStep({ value, onChange, units, unit, onUnitChange, min, m
 
   const onDigit = (k: string) => {
     if (k === ".") {
-      if (text.includes(".") || text === "") return commit("0.", def);
-      return commit(text + ".", def);
+      if (text.includes(".")) return;
+      return commit((text || "0") + ".", def);
     }
     if (text === "0") return commit(k, def);
     if (text.length >= 5) return;
@@ -61,19 +63,19 @@ export function NumericStep({ value, onChange, units, unit, onUnitChange, min, m
   const message = text === "" ? undefined : valid ? hint?.(value) : `Enter a value between ${format(def.fromBase(min))} and ${format(def.fromBase(max))} ${def.label}`;
 
   return (
-    <View className="flex-1 gap-6">
-      <SegmentedControl options={units.map((u) => ({ value: u.id, label: u.label }))} value={unit} onChange={switchUnit} />
-      <View className="items-center gap-1 py-2">
-        <View className="flex-row items-baseline gap-2">
-          <Text variant="display">{text === "" ? "0" : text}</Text>
-          <Text variant="h3" tone="muted">
-            {def.label}
-          </Text>
-        </View>
-        <Text variant="bodySm" tone={valid || text === "" ? "muted" : "danger"}>
-          {message ?? " "}
+    <View className="flex-1 gap-5">
+      <View className="items-center">
+        <SegmentedControl className="w-56" options={units.map((u) => ({ value: u.id, label: u.label.toUpperCase() }))} value={unit} onChange={switchUnit} />
+      </View>
+      <View className="h-14 items-center justify-center rounded-control border border-forest bg-surface">
+        <Text variant="h3">
+          {text === "" ? "0" : text} <Text variant="h3" tone="muted">| {def.label[0].toUpperCase() + def.label.slice(1)}</Text>
         </Text>
       </View>
+      <Text variant="bodySm" tone={valid || text === "" ? "muted" : "danger"} className="-my-2 text-center">
+        {message ?? " "}
+      </Text>
+      <Button label={nextLabel} block disabled={!valid} onPress={onNext} />
       <View className="flex-1" />
       <NumPad onDigit={onDigit} onBackspace={() => commit(text.slice(0, -1), def)} />
     </View>
@@ -81,13 +83,13 @@ export function NumericStep({ value, onChange, units, unit, onUnitChange, min, m
 }
 
 export const WEIGHT_UNITS: UnitDef[] = [
+  { id: "lb", label: "lbs", toBase: (n) => n / 2.20462, fromBase: (n) => n * 2.20462 },
   { id: "kg", label: "kg", toBase: (n) => n, fromBase: (n) => n },
-  { id: "lb", label: "lb", toBase: (n) => n / 2.20462, fromBase: (n) => n * 2.20462 },
 ];
 
 export const HEIGHT_UNITS: UnitDef[] = [
+  { id: "ft", label: "feet", toBase: (n) => n * 30.48, fromBase: (n) => n / 30.48 },
   { id: "cm", label: "cm", toBase: (n) => n, fromBase: (n) => n },
-  { id: "ft", label: "ft", toBase: (n) => n * 30.48, fromBase: (n) => n / 30.48 },
 ];
 
 export function feetInches(cm: number) {

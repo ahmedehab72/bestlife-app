@@ -8,9 +8,11 @@
     "scheme": "bestlife",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.bestlife.app",
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.bestlife.app",
       "adaptiveIcon": {
         "backgroundColor": "#1F3A2D",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

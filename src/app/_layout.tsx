@@ -5,6 +5,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
 import { ErrorState } from "@/components/ui";
+import { initAuth } from "@/features/auth/auth-sync";
 import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
@@ -30,10 +31,15 @@ export const unstable_settings = { anchor: "(tabs)" };
 export default function RootLayout() {
   const fontsReady = useAppFonts();
   const storesReady = useStoresHydrated(PERSISTED_STORES);
-  const ready = fontsReady && storesReady;
+  const authReady = useSession((s) => s.authReady);
+  const ready = fontsReady && storesReady && authReady;
 
   const isSignedIn = useSession((s) => s.isSignedIn);
   const onboardingDone = useSession((s) => s.onboardingDone);
+
+  useEffect(() => {
+    if (storesReady) void initAuth();
+  }, [storesReady]);
 
   useReminderSync(ready && isSignedIn);
 

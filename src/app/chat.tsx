@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
 
 import { Chip, Header, Icon, Text } from "@/components/ui";
-import { getBotReply, type Suggestion } from "@/features/chat/mock-bot";
+import { askAssistant } from "@/features/chat/assistant";
+import type { Suggestion } from "@/features/chat/mock-bot";
 import { cn } from "@/lib/cn";
 import { haptics } from "@/lib/haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,21 +20,21 @@ export default function Chat() {
   const scroll = useRef<ScrollViewInstance>(null);
   const nextId = useRef(2);
   const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { id: 1, from: "bot", text: "Hi! Tell me how you feel or what you want to achieve, and I'll suggest what to do next." },
   ]);
 
-  const send = (raw: string) => {
+  const send = async (raw: string) => {
     const value = raw.trim();
-    if (!value) return;
+    if (!value || typing) return;
     haptics.tap();
-    const reply = getBotReply(value);
-    setMessages((m) => [
-      ...m,
-      { id: nextId.current++, from: "user", text: value },
-      { id: nextId.current++, from: "bot", text: reply.text, suggestions: reply.suggestions },
-    ]);
+    setMessages((m) => [...m, { id: nextId.current++, from: "user", text: value }]);
     setText("");
+    setTyping(true);
+    const reply = await askAssistant(value);
+    setTyping(false);
+    setMessages((m) => [...m, { id: nextId.current++, from: "bot", text: reply.text, suggestions: reply.suggestions }]);
   };
 
   return (
@@ -62,6 +63,11 @@ export default function Chat() {
               ) : null}
             </View>
           ))}
+          {typing ? (
+            <View className="self-start rounded-3xl rounded-bl-lg border border-line bg-surface px-4 py-3">
+              <Text tone="muted">Typing…</Text>
+            </View>
+          ) : null}
           {messages.length === 1 ? (
             <View className="mt-2 flex-row flex-wrap gap-2">
               {STARTERS.map((s) => (
@@ -85,7 +91,7 @@ export default function Chat() {
             accessibilityRole="button"
             accessibilityLabel="Send"
             onPress={() => send(text)}
-            disabled={!text.trim()}
+            disabled={!text.trim() || typing}
             className={cn("size-12 items-center justify-center rounded-full bg-pink active:opacity-80", !text.trim() && "opacity-40")}
           >
             <Icon icon={SendHorizontal} size={20} />

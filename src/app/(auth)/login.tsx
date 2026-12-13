@@ -5,24 +5,28 @@ import { View } from "react-native";
 
 import { Button, Input, Text } from "@/components/ui";
 import { AuthShell } from "@/features/auth/auth-shell";
-import { completeLogin } from "@/features/auth/login-flow";
+import { signIn } from "@/features/auth/auth-api";
 import { PasswordInput } from "@/features/auth/password-input";
 import { SocialButtons } from "@/features/auth/social-buttons";
-import { fakeRequest, validateEmailOrPhone, validatePassword } from "@/features/auth/validation";
+import { validateEmail, validatePassword } from "@/features/auth/validation";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
-    const next = { email: validateEmailOrPhone(email), password: validatePassword(password) };
+    const next = { email: validateEmail(email), password: validatePassword(password) };
     setErrors(next);
     if (next.email || next.password) return;
     setLoading(true);
-    await fakeRequest();
-    completeLogin(email);
+    const res = await signIn(email, password);
+    if (!res.ok) {
+      setErrors({ form: res.message });
+      setLoading(false);
+    }
+    // On success the auth listener flips the root guard.
   };
 
   return (
@@ -31,9 +35,9 @@ export default function Login() {
       subtitle="Hello There, Please Sign In To Continue"
     >
       <Input
-        label="Email Or Phone"
+        label="Email"
         icon={Mail}
-        placeholder="you@example.com or phone"
+        placeholder="you@example.com"
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -57,6 +61,11 @@ export default function Login() {
           </Text>
         </Link>
       </View>
+      {errors.form ? (
+        <Text variant="bodySm" tone="danger">
+          {errors.form}
+        </Text>
+      ) : null}
       <Button label="Login" block loading={loading} onPress={submit} />
       <SocialButtons />
       <View className="flex-row justify-center gap-1">

@@ -1,4 +1,4 @@
-import { Link, useRouter } from "expo-router";
+import { Link } from "expo-router";
 import { Mail, Phone, User } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
@@ -6,21 +6,18 @@ import { View } from "react-native";
 import { Button, Checkbox, Input, Text } from "@/components/ui";
 import { AuthShell } from "@/features/auth/auth-shell";
 import { PasswordInput } from "@/features/auth/password-input";
-import { usePendingSignup } from "@/features/auth/pending-signup";
+import { signUp } from "@/features/auth/auth-api";
 import { SocialButtons } from "@/features/auth/social-buttons";
 import {
-  fakeRequest,
   validateEmail,
   validateName,
   validatePassword,
   validatePhone,
 } from "@/features/auth/validation";
 
-type Errors = { name?: string; email?: string; phone?: string; password?: string; terms?: string };
+type Errors = { form?: string; notice?: string; name?: string; email?: string; phone?: string; password?: string; terms?: string };
 
 export default function SignUp() {
-  const router = useRouter();
-  const setPending = usePendingSignup((s) => s.set);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -40,10 +37,14 @@ export default function SignUp() {
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
     setLoading(true);
-    await fakeRequest();
+    const res = await signUp({ name, email, phone, password });
     setLoading(false);
-    setPending({ name: name.trim(), email: email.trim() });
-    router.push("/verify");
+    if (!res.ok) {
+      setErrors({ form: res.message });
+    } else if (res.needsConfirmation) {
+      setErrors({ notice: "Account created. Check your email to confirm it, then log in." });
+    }
+    // With a session, the auth listener moves on to onboarding.
   };
 
   return (
@@ -87,6 +88,12 @@ export default function SignUp() {
           </Text>
         ) : null}
       </View>
+      {errors.form ? (
+        <Text variant="bodySm" tone="danger">
+          {errors.form}
+        </Text>
+      ) : null}
+      {errors.notice ? <Text variant="bodySm">{errors.notice}</Text> : null}
       <Button label="Create account" block loading={loading} onPress={submit} />
       <SocialButtons />
       <View className="flex-row justify-center gap-1">

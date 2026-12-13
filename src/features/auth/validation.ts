@@ -18,8 +18,3 @@ export const validateName = (v: string) => (v.trim() ? undefined : "Name is requ
 export const validatePhone = (v: string) =>
   v.trim() && !/^\+?[0-9\s-]{8,15}$/.test(v.trim()) ? "Enter a valid phone number" : undefined;
 
-/** Mock verification code accepted by the Verify screen. */
-export const MOCK_OTP = "1234";
-
-/** Fake network latency so loading states are visible. */
-export const fakeRequest = (ms = 900) => new Promise<void>((resolve) => setTimeout(resolve, ms));

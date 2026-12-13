@@ -3,7 +3,8 @@ import { useState } from "react";
 
 import { Button, Header, Screen, useToast } from "@/components/ui";
 import { PasswordInput } from "@/features/auth/password-input";
-import { fakeRequest, validatePassword } from "@/features/auth/validation";
+import { changePassword } from "@/features/auth/auth-api";
+import { validatePassword } from "@/features/auth/validation";
 
 export default function ChangePassword() {
   const router = useRouter();
@@ -23,7 +24,12 @@ export default function ChangePassword() {
     setErrors(e);
     if (Object.values(e).some(Boolean)) return;
     setLoading(true);
-    await fakeRequest();
+    const res = await changePassword(current, next);
+    if (!res.ok) {
+      setErrors({ current: res.message });
+      setLoading(false);
+      return;
+    }
     toast.show({ message: "Password updated" });
     router.back();
   };

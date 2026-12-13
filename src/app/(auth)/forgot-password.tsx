@@ -4,7 +4,8 @@ import { useState } from "react";
 
 import { Button, Input } from "@/components/ui";
 import { AuthShell } from "@/features/auth/auth-shell";
-import { fakeRequest, validateEmail } from "@/features/auth/validation";
+import { sendPasswordReset } from "@/features/auth/auth-api";
+import { validateEmail } from "@/features/auth/validation";
 
 export default function ForgotPassword() {
   const router = useRouter();
@@ -17,8 +18,12 @@ export default function ForgotPassword() {
     setError(err);
     if (err) return;
     setLoading(true);
-    await fakeRequest();
+    const res = await sendPasswordReset(email);
     setLoading(false);
+    if (!res.ok) {
+      setError(res.message);
+      return;
+    }
     router.replace({ pathname: "/reset-sent", params: { email: email.trim() } });
   };
 

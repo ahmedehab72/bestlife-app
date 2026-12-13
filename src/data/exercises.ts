@@ -45,8 +45,6 @@ export const EXERCISES: Exercise[] = [
   { id: "athlete-mono", name: "Athlete Practicing Monochrome", category: "gym", muscle: "chest", level: "beginner", durationMin: 50, kcal: 280, image: "ex-athlete", description: "Heavy dumbbell session." },
 ];
 
-export const getExercise = (id: string) => EXERCISES.find((e) => e.id === id);
-
 /** Category circle photo (Home, Profile, list fallback). */
 export const CATEGORY_IMAGE: Record<ExerciseCategory, string> = {
   yoga: "cat-yoga",

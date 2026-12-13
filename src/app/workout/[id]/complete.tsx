@@ -4,7 +4,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Button, Icon, Screen, StatTile, Text, useToast } from "@/components/ui";
-import { getExercise } from "@/data/exercises";
+import { useExerciseLookup } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
 import { WORKOUT_WATER_ML_PER_HOUR } from "@/lib/goals";
 import { useDailyLog } from "@/store/daily-log";
@@ -15,6 +15,7 @@ export default function WorkoutComplete() {
   const toast = useToast();
   const addWorkout = useDailyLog((s) => s.addWorkout);
   const [saved, setSaved] = useState(false);
+  const getExercise = useExerciseLookup();
   const exercise = getExercise(id);
 
   const secs = Math.max(0, Number(seconds) || 0);

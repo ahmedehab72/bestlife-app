@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Photo } from "@/components/photo";
 import { Button, Icon, ProgressRing, Text } from "@/components/ui";
-import { exerciseImage, getExercise } from "@/data/exercises";
+import { exerciseImage } from "@/data/exercises";
+import { useExerciseLookup } from "@/lib/catalog";
 import { getRoutine } from "@/data/routines";
 import { useWorkoutClock } from "@/features/train/use-workout-clock";
 import { haptics } from "@/lib/haptics";
@@ -19,6 +20,7 @@ export default function WorkoutPlayer() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const getExercise = useExerciseLookup();
   const exercise = getExercise(id);
 
   const routine = useMemo(() => (exercise ? getRoutine(exercise) : []), [exercise]);

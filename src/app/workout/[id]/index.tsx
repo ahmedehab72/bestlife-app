@@ -3,13 +3,14 @@ import { CalendarDays, Clock, Flame, Play } from "lucide-react-native";
 import { View } from "react-native";
 
 import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
-import { getExercise } from "@/data/exercises";
+import { useExerciseLookup } from "@/lib/catalog";
 import { getRoutine } from "@/data/routines";
 
 /** Workout detail: summary, what you'll do, Start / Schedule. */
 export default function WorkoutDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const getExercise = useExerciseLookup();
   const exercise = getExercise(id);
 
   if (!exercise) {

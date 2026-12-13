@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Photo } from "@/components/photo";
 import { SwipeRow } from "@/components/swipe-row";
 import { Button, Icon, ListRow, Text, Toggle, useToast, WheelPicker } from "@/components/ui";
-import { getExercise } from "@/data/exercises";
+import { useExerciseLookup } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { toDateKey } from "@/lib/date";
 import { haptics } from "@/lib/haptics";
@@ -24,13 +24,14 @@ export default function Schedule() {
   const router = useRouter();
   const toast = useToast();
   const { ids, exerciseId } = useLocalSearchParams<{ ids?: string; exerciseId?: string }>();
+  const getExercise = useExerciseLookup();
   const schedule = usePrefs((s) => s.schedule);
   const addScheduled = usePrefs((s) => s.addScheduled);
   const removeScheduled = usePrefs((s) => s.removeScheduled);
 
   const picked = useMemo(
     () => (ids ?? exerciseId ?? "").split(",").filter((id) => !!getExercise(id)),
-    [ids, exerciseId],
+    [ids, exerciseId, getExercise],
   );
 
   const [selected, setSelected] = useState(() => new Date());

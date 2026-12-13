@@ -3,13 +3,14 @@ import { useMemo } from "react";
 import { View } from "react-native";
 
 import { EmptyState, Header, ListRow, Screen } from "@/components/ui";
-import { getExercise } from "@/data/exercises";
+import { useExerciseLookup } from "@/lib/catalog";
 import { useDailyLog } from "@/store/daily-log";
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
 export default function WorkoutHistory() {
+  const getExercise = useExerciseLookup();
   const logs = useDailyLog((s) => s.logs);
 
   const workouts = useMemo(

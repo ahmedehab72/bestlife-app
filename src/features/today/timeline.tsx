@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 
 import { EmptyState, ListRow, Text } from "@/components/ui";
 import { getDrinkType } from "@/data/drinks";
-import { getExercise } from "@/data/exercises";
+import { useExerciseLookup } from "@/lib/catalog";
 import { useDayLog } from "@/store/selectors";
 
 type Entry = {
@@ -24,6 +24,7 @@ const timeLabel = (iso: string) =>
 /** Everything logged today (drinks, meals, workouts), newest first. */
 export function Timeline({ limit }: { limit?: number }) {
   const router = useRouter();
+  const getExercise = useExerciseLookup();
   const day = useDayLog();
 
   const entries: Entry[] = [

@@ -3,7 +3,7 @@ import { CheckCircle2, Clock, Flame, Play } from "lucide-react-native";
 import { View } from "react-native";
 
 import { Button, Card, Icon, Text } from "@/components/ui";
-import { EXERCISES } from "@/data/exercises";
+import { useExercises } from "@/lib/catalog";
 import { useDayLog } from "@/store/selectors";
 import { useUser } from "@/store/user";
 
@@ -11,11 +11,12 @@ import { useUser } from "@/store/user";
 export function WorkoutHero() {
   const router = useRouter();
   const level = useUser((s) => s.user?.level ?? "beginner");
+  const exercises = useExercises();
   const day = useDayLog();
 
   const done = day.workouts.map((w) => w.exerciseId);
   const suggested =
-    EXERCISES.find((e) => e.level === level && !done.includes(e.id)) ?? EXERCISES.find((e) => !done.includes(e.id));
+    exercises.find((e) => e.level === level && !done.includes(e.id)) ?? exercises.find((e) => !done.includes(e.id));
 
   if (day.workouts.length > 0 && !suggested) {
     return (

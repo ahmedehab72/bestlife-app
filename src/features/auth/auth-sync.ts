@@ -9,6 +9,7 @@ import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
 import { useUser } from "@/store/user";
 
+import { syncCatalog } from "../sync/catalog-sync";
 import { pullAndMergeLogs, startLogUploadSync } from "../sync/log-sync";
 import { syncState } from "../sync/sync-state";
 
@@ -64,6 +65,7 @@ async function handleSignedIn(session: Session) {
         useSession.setState({ onboardingDone: false });
       }
       void touchLastSeen(uid);
+      void syncCatalog();
       if (useSession.getState().onboardingDone || remote.onboardingDone) void pullAndMergeLogs(uid).catch(() => {});
     } catch {
       // Offline: keep what's on the device. A new account with no local data just goes to onboarding.

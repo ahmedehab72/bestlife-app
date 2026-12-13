@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 import type { Reminder } from "@/store/settings";
 import type { ScheduledWorkout } from "@/store/prefs";
-import { getExercise } from "@/data/exercises";
+import { findExercise } from "@/lib/catalog";
 
 const supported = Platform.OS !== "web";
 const CHANNEL = "reminders";
@@ -96,7 +96,7 @@ export async function syncReminders(
     when.setHours(h, m, 0, 0);
     if (when.getTime() <= Date.now()) continue;
     await Notifications.scheduleNotificationAsync({
-      content: { title: "Scheduled workout", body: `${getExercise(s.exerciseId)?.name ?? "Workout"} is up next.` },
+      content: { title: "Scheduled workout", body: `${findExercise(s.exerciseId)?.name ?? "Workout"} is up next.` },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
     });
   }

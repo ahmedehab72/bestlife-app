@@ -5,15 +5,17 @@ import { ScrollView, View } from "react-native";
 
 import { WorkoutCard } from "@/components/workout-card";
 import { Chip, EmptyState, Header, Screen } from "@/components/ui";
-import { EXERCISE_CATEGORIES, EXERCISES, MUSCLE_GROUPS } from "@/data/exercises";
+import { EXERCISE_CATEGORIES, MUSCLE_GROUPS } from "@/data/exercises";
+import { useExercises } from "@/lib/catalog";
 import type { MuscleGroup } from "@/types";
 
 export default function Category() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const exercises = useExercises();
   const [muscle, setMuscle] = useState<MuscleGroup | null>(null);
 
   const category = EXERCISE_CATEGORIES.find((c) => c.id === id);
-  const inCategory = EXERCISES.filter((e) => e.category === id);
+  const inCategory = exercises.filter((e) => e.category === id);
   const hasMuscles = inCategory.some((e) => e.muscle);
   const list = muscle ? inCategory.filter((e) => e.muscle === muscle) : inCategory;
 

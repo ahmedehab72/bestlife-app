@@ -9,6 +9,7 @@ import { initAuth } from "@/features/auth/auth-sync";
 import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
+import { useCatalog } from "@/store/catalog";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
@@ -19,7 +20,7 @@ import { useUser } from "@/store/user";
 
 SplashScreen.preventAutoHideAsync();
 
-const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings];
+const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings, useCatalog];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {

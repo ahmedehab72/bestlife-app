@@ -10,7 +10,7 @@ type Props = Omit<ImageProps, "source"> & {
 
 /** Local photo by key. Size and shape come from `className` (e.g. "size-16 rounded-full"). */
 export function Photo({ name, className, ...props }: Props) {
-  const source = IMAGES[name as ImageKey];
+  const source = /^https:\/\//.test(name) ? { uri: name } : IMAGES[name as ImageKey];
   if (!source) return null;
   return <Image source={source} resizeMode="cover" className={className} {...props} />;
 }

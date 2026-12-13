@@ -6,7 +6,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Photo } from "@/components/photo";
 import { Button, Checkbox, Chip, EmptyState, Input, Text } from "@/components/ui";
-import { EXERCISE_CATEGORIES, EXERCISES, exerciseImage, MUSCLE_GROUPS } from "@/data/exercises";
+import { EXERCISE_CATEGORIES, exerciseImage, MUSCLE_GROUPS } from "@/data/exercises";
+import { useExercises } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
 
 const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" } as const;
@@ -21,17 +22,18 @@ export default function Exercise() {
     params.category && EXERCISE_CATEGORIES.some((c) => c.id === params.category) ? { kind: "category", id: params.category } : { kind: "all" },
   );
   const [query, setQuery] = useState(params.q ?? "");
+  const exercises = useExercises();
   const [picked, setPicked] = useState<string[]>([]);
 
   const q = query.trim().toLowerCase();
   const items = useMemo(
     () =>
-      EXERCISES.filter((e) => {
+      exercises.filter((e) => {
         if (filter.kind === "category" && e.category !== filter.id) return false;
         if (filter.kind === "muscle" && e.muscle !== filter.id) return false;
         return !q || [e.name, e.category, e.muscle ?? ""].some((f) => f.toLowerCase().includes(q));
       }),
-    [filter, q],
+    [exercises, filter, q],
   );
 
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));

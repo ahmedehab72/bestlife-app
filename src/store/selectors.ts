@@ -64,27 +64,55 @@ export function dayWaterGoal(goals: Goals, day: DailyLog): number {
   return adjustedWaterGoal(goals.waterMl, dayTotals(day).workoutMinutes);
 }
 
-/** A day "counts" for the streak when hydration reached at least 80% of that day's goal. */
+/** Hydration must reach this share of the day's water goal. */
 export const STREAK_THRESHOLD = 0.8;
 
-/** Consecutive qualifying days. Today is allowed to still be in progress. */
-export function calcStreak(logs: Record<string, DailyLog>, goals: Goals, today: Date = new Date()): number {
-  const qualifies = (date: string) => {
-    const day = logs[date];
-    if (!day) return false;
-    return dayTotals(day).hydrationMl >= dayWaterGoal(goals, day) * STREAK_THRESHOLD;
-  };
+/**
+ * A day counts toward the streak when you: reached the water goal (≥ 80%), kept food within
+ * your limit (logged something, and not more than goal + burned + 10%), and either trained
+ * or got ≥ 70% of your step goal.
+ */
+export function dayQualifies(day: DailyLog | undefined, goals: Goals): boolean {
+  if (!day) return false;
+  const t = dayTotals(day);
+  const water = t.hydrationMl >= dayWaterGoal(goals, day) * STREAK_THRESHOLD;
+  const food = t.caloriesIn > 0 && t.caloriesIn <= (goals.calories + t.caloriesOut) * 1.1;
+  const active = t.workoutMinutes > 0 || t.steps >= goals.steps * 0.7;
+  return water && food && active;
+}
+
+/** Longest and current run of qualifying days. Today may still be in progress. */
+export function calcStreaks(
+  logs: Record<string, DailyLog>,
+  goals: Goals,
+  today: Date = new Date(),
+): { current: number; best: number } {
+  const qualifies = (d: Date) => dayQualifies(logs[toDateKey(d)], goals);
 
   let cursor = today;
-  if (!qualifies(toDateKey(cursor))) cursor = addDays(cursor, -1);
-
-  let streak = 0;
-  while (qualifies(toDateKey(cursor))) {
-    streak++;
+  if (!qualifies(cursor)) cursor = addDays(cursor, -1);
+  let current = 0;
+  while (qualifies(cursor)) {
+    current++;
     cursor = addDays(cursor, -1);
   }
-  return streak;
+
+  const dates = Object.keys(logs).sort();
+  let best = 0;
+  let run = 0;
+  let prev: Date | null = null;
+  for (const key of dates) {
+    const d = new Date(`${key}T12:00:00`);
+    const consecutive = prev !== null && Math.round((d.getTime() - prev.getTime()) / 86_400_000) === 1;
+    run = dayQualifies(logs[key], goals) ? (consecutive || run === 0 ? run + 1 : 1) : 0;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return { current, best: Math.max(best, current) };
 }
+
+export const calcStreak = (logs: Record<string, DailyLog>, goals: Goals, today?: Date) =>
+  calcStreaks(logs, goals, today).current;
 
 /* ── Hooks ──────────────────────────────────────────────────── */
 
@@ -114,6 +142,12 @@ export function useTodaySummary() {
       },
     };
   }, [day, goals]);
+}
+
+export function useStreaks() {
+  const logs = useDailyLog((s) => s.logs);
+  const goals = useGoals((s) => s.goals);
+  return useMemo(() => (goals ? calcStreaks(logs, goals) : { current: 0, best: 0 }), [logs, goals]);
 }
 
 export function useStreak(): number {

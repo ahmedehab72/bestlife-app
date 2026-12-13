@@ -4,18 +4,20 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
+import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
+import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
 import { useStoresHydrated } from "@/store/storage";
 import { useUser } from "@/store/user";
 
 SplashScreen.preventAutoHideAsync();
 
-const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs];
+const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings];
 
 export const unstable_settings = { anchor: "(tabs)" };
 
@@ -26,6 +28,8 @@ export default function RootLayout() {
 
   const isSignedIn = useSession((s) => s.isSignedIn);
   const onboardingDone = useSession((s) => s.onboardingDone);
+
+  useReminderSync(ready && isSignedIn);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -62,6 +66,17 @@ export default function RootLayout() {
           <Stack.Screen name="food/[id]" />
           <Stack.Screen name="meal/[id]" />
           <Stack.Screen name="meal-plans" />
+          <Stack.Screen name="stats/[kind]" />
+          <Stack.Screen name="weight" />
+          <Stack.Screen name="streak" />
+          <Stack.Screen name="achievements" />
+          <Stack.Screen name="edit-profile" />
+          <Stack.Screen name="goals" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="change-password" />
+          <Stack.Screen name="reminders" />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="help" />
         </Stack.Protected>
 
         {/* Dev-only component gallery, reachable at /dev/components in any state */}

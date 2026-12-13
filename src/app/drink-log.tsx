@@ -11,12 +11,14 @@ import { timeLabel } from "@/features/water/water-home";
 import { cn } from "@/lib/cn";
 import { useDailyLog } from "@/store/daily-log";
 import { useDayLog } from "@/store/selectors";
+import { useUnits } from "@/store/settings";
 
 const MIX_COLORS = ["bg-water", "bg-sage", "bg-food", "bg-pink", "bg-forest"];
 
 export default function DrinkLog() {
   const router = useRouter();
   const day = useDayLog();
+  const { vol } = useUnits();
   const removeDrink = useDailyLog((s) => s.removeDrink);
   const [filter, setFilter] = useState<string | null>(null);
 
@@ -49,7 +51,7 @@ export default function DrinkLog() {
                     {getDrinkType(id)?.name}
                   </Text>
                   <Text variant="bodySm" tone="muted">
-                    {ml} ml · {Math.round((ml / total) * 100)}%
+                    {vol(ml)} · {Math.round((ml / total) * 100)}%
                   </Text>
                 </View>
               ))}
@@ -73,7 +75,7 @@ export default function DrinkLog() {
                     iconTone="water"
                     title={type?.name ?? "Drink"}
                     subtitle={timeLabel(d.at)}
-                    value={`${d.amountMl} ml`}
+                    value={vol(d.amountMl)}
                     onPress={() => router.push({ pathname: "/drink/[id]", params: { id: d.id } })}
                   />
                 </SwipeRow>

@@ -10,6 +10,7 @@ import { haptics } from "@/lib/haptics";
 import { toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
 import { usePrefs } from "@/store/prefs";
+import { useUnits } from "@/store/settings";
 
 const TIME_OFFSETS = [
   { label: "Now", min: 0 },
@@ -22,6 +23,7 @@ export default function AddDrink() {
   const router = useRouter();
   const toast = useToast();
   const cups = usePrefs((s) => s.cups);
+  const { vol } = useUnits();
 
   const [typeId, setTypeId] = useState("water");
   const [amount, setAmount] = useState(250);
@@ -41,7 +43,7 @@ export default function AddDrink() {
 
     useDailyLog.getState().addDrink(typeId, amount, toDateKey(), at);
     toast.show({
-      message: `Added ${amount} ml of ${type?.name.toLowerCase() ?? "drink"}`,
+      message: `Added ${vol(amount)} of ${type?.name.toLowerCase() ?? "drink"}`,
       actionLabel: "Undo",
       onAction: () => {
         const drinks = useDailyLog.getState().logs[toDateKey()]?.drinks ?? [];
@@ -53,7 +55,7 @@ export default function AddDrink() {
   };
 
   return (
-    <Screen footer={<Button label={`Add ${amount || 0} ml`} block disabled={!valid} onPress={add} />} className="gap-6">
+    <Screen footer={<Button label={`Add ${vol(amount || 0)}`} block disabled={!valid} onPress={add} />} className="gap-6">
       <Header title="Add drink" hideBack right={<Button label="Close" variant="ghost" size="sm" onPress={() => router.back()} />} />
 
       <View className="gap-3">
@@ -90,7 +92,7 @@ export default function AddDrink() {
           {presets.map((ml) => (
             <Chip
               key={ml}
-              label={`${ml} ml`}
+              label={vol(ml)}
               selected={amount === ml && custom === ""}
               onPress={() => {
                 setCustom("");
@@ -111,7 +113,7 @@ export default function AddDrink() {
           error={custom !== "" && !valid ? "Enter 10–3000 ml" : undefined}
         />
         <Text variant="bodySm" tone="muted">
-          Counts as {effective} ml of hydration ({Math.round((type?.hydration ?? 1) * 100)}%).
+          Counts as {vol(effective)} of hydration ({Math.round((type?.hydration ?? 1) * 100)}%).
         </Text>
       </View>
 

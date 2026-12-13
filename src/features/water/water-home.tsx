@@ -9,6 +9,7 @@ import { CAFFEINE_LIMIT_MG, getDrinkType } from "@/data/drinks";
 import { toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
 import { usePrefs } from "@/store/prefs";
+import { useUnits } from "@/store/settings";
 import { useTodaySummary } from "@/store/selectors";
 
 import { WaterGlass } from "./water-glass";
@@ -19,6 +20,7 @@ export const timeLabel = (iso: string) =>
 export function WaterHome() {
   const router = useRouter();
   const toast = useToast();
+  const { vol } = useUnits();
   const { day, totals, goals, progress } = useTodaySummary();
   const cups = usePrefs((s) => s.cups);
   const removeDrink = useDailyLog((s) => s.removeDrink);
@@ -28,7 +30,7 @@ export function WaterHome() {
   const addWater = (ml: number) => {
     useDailyLog.getState().addDrink("water", ml);
     toast.show({
-      message: `Added ${ml} ml of water`,
+      message: `Added ${vol(ml)} of water`,
       actionLabel: "Undo",
       onAction: () => {
         const drinks = useDailyLog.getState().logs[toDateKey()]?.drinks ?? [];
@@ -57,7 +59,7 @@ export function WaterHome() {
       <WaterGlass progress={progress.water} ml={totals.hydrationMl} goal={goals.waterMl} />
       {totals.waterMl !== totals.hydrationMl ? (
         <Text variant="bodySm" tone="muted" className="-mt-3 text-center">
-          You drank {totals.waterMl.toLocaleString("en-US")} ml — {totals.hydrationMl.toLocaleString("en-US")} ml counts toward hydration.
+          You drank {vol(totals.waterMl)} — {vol(totals.hydrationMl)} counts toward hydration.
         </Text>
       ) : null}
 
@@ -65,7 +67,7 @@ export function WaterHome() {
         <Text variant="h3">Quick add</Text>
         <View className="flex-row gap-3">
           {cups.slice(0, 3).map((c) => (
-            <QuickAddTile key={c.id} icon={Droplet} label={`${c.ml} ml`} caption={c.name} onPress={() => addWater(c.ml)} />
+            <QuickAddTile key={c.id} icon={Droplet} label={vol(c.ml)} caption={c.name} onPress={() => addWater(c.ml)} />
           ))}
         </View>
         <Button label="Add drink" icon={Plus} block onPress={() => router.push("/add-drink")} />
@@ -106,7 +108,7 @@ export function WaterHome() {
                   iconTone="water"
                   title={type?.name ?? "Drink"}
                   subtitle={timeLabel(d.at)}
-                  value={`${d.amountMl} ml`}
+                  value={vol(d.amountMl)}
                   onPress={() => router.push({ pathname: "/drink/[id]", params: { id: d.id } })}
                 />
               </SwipeRow>

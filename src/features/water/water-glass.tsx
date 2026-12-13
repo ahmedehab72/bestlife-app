@@ -3,12 +3,14 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { Text } from "@/components/ui";
+import { useUnits } from "@/store/settings";
 
 const W = 200;
 const H = 250;
 
 /** A glass that fills with water as you hit your goal. */
 export function WaterGlass({ progress, ml, goal }: { progress: number; ml: number; goal: number }) {
+  const { volNum, volumeUnit } = useUnits();
   const fill = useSharedValue(0);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function WaterGlass({ progress, ml, goal }: { progress: number; ml: numbe
       </View>
       <View className="items-center">
         <Text variant="h2">
-          {ml.toLocaleString("en-US")} <Text tone="muted">/ {goal.toLocaleString("en-US")} ml</Text>
+          {volNum(ml).toLocaleString("en-US")} <Text tone="muted">/ {volNum(goal).toLocaleString("en-US")} {volumeUnit}</Text>
         </Text>
       </View>
     </View>

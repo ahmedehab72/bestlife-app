@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { Button, QuickAddTile, Text, useToast } from "@/components/ui";
 import { toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
+import { useUnits } from "@/store/settings";
 
 const WATER_AMOUNTS = [150, 250, 500];
 
@@ -12,12 +13,13 @@ const WATER_AMOUNTS = [150, 250, 500];
 export function QuickAdd() {
   const router = useRouter();
   const toast = useToast();
+  const { vol } = useUnits();
 
   const addWater = (ml: number) => {
     const { addDrink, removeDrink } = useDailyLog.getState();
     addDrink("water", ml);
     toast.show({
-      message: `Added ${ml} ml of water`,
+      message: `Added ${vol(ml)} of water`,
       actionLabel: "Undo",
       onAction: () => {
         const drinks = useDailyLog.getState().logs[toDateKey()]?.drinks ?? [];
@@ -32,7 +34,7 @@ export function QuickAdd() {
       <Text variant="h3">Quick add</Text>
       <View className="flex-row gap-3">
         {WATER_AMOUNTS.map((ml) => (
-          <QuickAddTile key={ml} icon={Droplet} label={`${ml} ml`} caption="Water" onPress={() => addWater(ml)} />
+          <QuickAddTile key={ml} icon={Droplet} label={vol(ml)} caption="Water" onPress={() => addWater(ml)} />
         ))}
       </View>
       <View className="flex-row gap-3">

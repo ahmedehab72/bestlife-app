@@ -5,6 +5,7 @@ import { Button, Card, ListRow, Screen, Text } from "@/components/ui";
 import { usePendingSignup } from "@/features/auth/pending-signup";
 import { draftToGoals, draftToUser, useOnboardingDraft } from "@/features/onboarding/draft";
 import { useGoals } from "@/store/goals";
+import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
 import { useUser } from "@/store/user";
 
@@ -16,6 +17,7 @@ export default function PlanReady() {
   const goals = draftToGoals(user, draft);
 
   const start = () => {
+    useSettings.getState().setWeightUnit(draft.weightUnit);
     useUser.getState().setUser(user);
     useGoals.setState({ goals });
     useSession.getState().completeOnboarding(); // root guard → Today

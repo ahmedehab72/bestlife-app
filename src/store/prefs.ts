@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { uid } from "@/lib/date";
+import { toDateKey, uid } from "@/lib/date";
 
 import { persistOptions } from "./storage";
 
@@ -27,6 +27,10 @@ type PrefsState = {
   schedule: ScheduledWorkout[];
   addScheduled: (s: Omit<ScheduledWorkout, "id">) => void;
   removeScheduled: (id: string) => void;
+
+  /** Weight entries in kg, oldest first (one per day). */
+  weightLog: { date: string; kg: number }[];
+  logWeight: (kg: number) => void;
 
   /** "YYYY-MM-DD" of the last day the "goal reached" screen was shown. */
   goalCelebratedOn: string | null;
@@ -56,6 +60,14 @@ export const usePrefs = create<PrefsState>()(
       schedule: [],
       addScheduled: (item) => set((s) => ({ schedule: [...s.schedule, { ...item, id: uid() }] })),
       removeScheduled: (id) => set((s) => ({ schedule: s.schedule.filter((x) => x.id !== id) })),
+
+      weightLog: [],
+      logWeight: (kg) =>
+        set((s) => {
+          const date = toDateKey();
+          const rest = s.weightLog.filter((w) => w.date !== date);
+          return { weightLog: [...rest, { date, kg }].sort((a, b) => a.date.localeCompare(b.date)) };
+        }),
 
       goalCelebratedOn: null,
       markGoalCelebrated: (date) => set({ goalCelebratedOn: date }),

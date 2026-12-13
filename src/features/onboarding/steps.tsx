@@ -22,6 +22,8 @@ import { View } from "react-native";
 
 import { Button, Chip, Icon, SegmentedControl, SelectionCard, Text, WheelPicker } from "@/components/ui";
 import { calcMacros } from "@/lib/goals";
+import { requestNotificationPermission } from "@/lib/notifications";
+import { useSettings } from "@/store/settings";
 import type { ActivityLevel, FitnessLevel, GoalFocus } from "@/types";
 
 import {
@@ -285,8 +287,10 @@ export function NotificationsActions({ onDone }: { onDone: () => void }) {
         label="Allow notifications"
         icon={Bell}
         block
-        onPress={() => {
-          set({ notifications: true });
+        onPress={async () => {
+          const granted = await requestNotificationPermission();
+          set({ notifications: granted });
+          if (granted) useSettings.getState().enableDefaultReminders();
           onDone();
         }}
       />

@@ -52,14 +52,14 @@ function makeDay(day: Date, seed: number): DailyLog {
 
   // Drinks: 5–9 drinks, mostly water.
   const drinks: Drink[] = [];
-  const drinkCount = 5 + Math.floor(rand() * 5);
+  const drinkCount = 6 + Math.floor(rand() * 6);
   for (let i = 0; i < drinkCount; i++) {
     const isWater = rand() < 0.7;
     drinks.push({
       id: `h-${date}-d${i}`,
       typeId: isWater ? "water" : pick(rand, ["coffee", "tea", "juice", "milk"]),
-      amountMl: pick(rand, [200, 250, 330, 500]),
-      at: atTime(day, 7 + i * 2, Math.floor(rand() * 50)).toISOString(),
+      amountMl: pick(rand, [250, 330, 500]),
+      at: atTime(day, Math.min(22, 7 + i * 1.5), Math.floor(rand() * 50)).toISOString(),
     });
   }
 

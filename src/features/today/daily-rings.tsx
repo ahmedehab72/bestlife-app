@@ -5,19 +5,21 @@ import { View } from "react-native";
 import { Card, Icon, ProgressRing, Text } from "@/components/ui";
 import type { ColorToken } from "@/lib/use-color";
 import { useTodaySummary } from "@/store/selectors";
+import { useUnits } from "@/store/settings";
 
 type Row = { label: string; value: string; goal: string; icon: LucideIcon; color: ColorToken };
 
 /** Four nested rings (food · water · steps · workout) with a legend underneath. */
 export function DailyRings() {
   const { totals, goals, progress } = useTodaySummary();
+  const { vol, volNum } = useUnits();
   if (!goals || !progress) return null;
 
   const left = Math.max(0, goals.calories - totals.caloriesIn);
 
   const rows: Row[] = [
     { label: "Food", value: `${totals.caloriesIn}`, goal: `${goals.calories} kcal`, icon: Utensils, color: "food" },
-    { label: "Water", value: `${totals.hydrationMl}`, goal: `${goals.waterMl} ml`, icon: Droplet, color: "water" },
+    { label: "Water", value: `${volNum(totals.hydrationMl)}`, goal: vol(goals.waterMl), icon: Droplet, color: "water" },
     { label: "Steps", value: totals.steps.toLocaleString("en-US"), goal: goals.steps.toLocaleString("en-US"), icon: Footprints, color: "sage" },
     { label: "Workout", value: `${totals.workoutMinutes}`, goal: `${goals.workoutMinutes} min`, icon: Dumbbell, color: "pink" },
   ];

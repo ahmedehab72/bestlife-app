@@ -3,7 +3,7 @@ import { Plus, Sparkles } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
 import { Button, Card, Icon, ProgressBar, Text } from "@/components/ui";
-import { getFood } from "@/data/foods";
+import { getFood } from "@/lib/catalog";
 import { useTodaySummary } from "@/store/selectors";
 import type { Meal } from "@/types";
 

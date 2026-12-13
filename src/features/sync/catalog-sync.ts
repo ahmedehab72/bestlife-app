@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
-import type { Exercise } from "@/types";
+import type { Exercise, FoodItem } from "@/types";
 
 type Row = {
   id: string; name: string; category: Exercise["category"]; muscle: Exercise["muscle"] | null; level: Exercise["level"];
@@ -10,7 +10,23 @@ type Row = {
 
 /** Replaces the local exercise and meal-plan lists with the one managed in the admin dashboard (keeps the old list if offline/empty). */
 export async function syncCatalog() {
-  await Promise.all([syncExercises(), syncMealPlans()]);
+  await Promise.all([syncExercises(), syncMealPlans(), syncFoods()]);
+}
+
+async function syncFoods() {
+  const { data, error } = await supabase
+    .from("foods")
+    .select("id, name, serving, calories, protein, carbs, fat")
+    .eq("active", true)
+    .order("sort", { ascending: true })
+    .order("name", { ascending: true });
+  if (error || !data || data.length === 0) return;
+  useCatalog.getState().setFoods(
+    (data as FoodItem[]).map((r) => ({
+      id: r.id, name: r.name, serving: r.serving, calories: Number(r.calories),
+      protein: Number(r.protein), carbs: Number(r.carbs), fat: Number(r.fat),
+    })),
+  );
 }
 
 async function syncMealPlans() {

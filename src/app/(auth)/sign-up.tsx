@@ -1,7 +1,7 @@
 import { Link } from "expo-router";
 import { Mail, Phone, User } from "lucide-react-native";
 import { useState } from "react";
-import { View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 
 import { Button, Checkbox, Input, Text } from "@/components/ui";
 import { AuthShell } from "@/features/auth/auth-shell";
@@ -14,6 +14,9 @@ import {
   validatePassword,
   validatePhone,
 } from "@/features/auth/validation";
+
+/** Public website that hosts the Terms and Privacy pages (set EXPO_PUBLIC_WEB_URL after deploying the web project). */
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, "");
 
 type Errors = { form?: string; notice?: string; name?: string; email?: string; phone?: string; password?: string; terms?: string };
 
@@ -82,6 +85,20 @@ export default function SignUp() {
       />
       <View className="gap-2">
         <Checkbox checked={agreed} onChange={setAgreed} label="I agree to the Terms & Privacy Policy" />
+        {WEB_URL ? (
+          <View className="flex-row gap-4 pl-9">
+            <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`${WEB_URL}/terms`)}>
+              <Text variant="label" tone="accent">
+                Terms of Use
+              </Text>
+            </Pressable>
+            <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`${WEB_URL}/privacy`)}>
+              <Text variant="label" tone="accent">
+                Privacy Policy
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
         {errors.terms ? (
           <Text variant="bodySm" tone="danger">
             {errors.terms}

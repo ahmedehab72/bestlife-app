@@ -5,11 +5,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Photo } from "@/components/photo";
 import { Button, Card, Chip, SegmentedControl, Text, useToast } from "@/components/ui";
-import { getFood } from "@/data/foods";
 import type { MealPlan } from "@/data/meal-plans";
 import { FoodHome } from "@/features/food/food-home";
 import { mealLabel } from "@/features/food/meal-types";
-import { useMealPlans } from "@/lib/catalog";
+import { getFood, useMealPlans } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
 import { useDailyLog } from "@/store/daily-log";

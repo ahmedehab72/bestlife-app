@@ -2,10 +2,16 @@ import { useCallback } from "react";
 
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
-import type { Exercise } from "@/types";
+import type { Exercise, FoodItem } from "@/types";
 
 /** Current exercise list (server catalogue, or the bundled one offline). */
 export const useExercises = (): Exercise[] => useCatalog((s) => s.exercises);
+
+/** Current food list (server database, or the bundled one offline). */
+export const useFoods = (): FoodItem[] => useCatalog((s) => s.foods);
+
+/** Food by id, for code that isn't reactive (totals, labels). */
+export const getFood = (id: string): FoodItem | undefined => useCatalog.getState().foods.find((f) => f.id === id);
 
 /** Current meal plans (server catalogue, or the bundled ones offline). */
 export const useMealPlans = (): MealPlan[] => useCatalog((s) => s.mealPlans);

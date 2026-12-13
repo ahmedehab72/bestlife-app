@@ -72,4 +72,3 @@ export const FOODS: FoodItem[] = [
   f("tahini", "Tahini", "1 tbsp", 90, 3, 3, 8),
 ];
 
-export const getFood = (id: string) => FOODS.find((x) => x.id === id);

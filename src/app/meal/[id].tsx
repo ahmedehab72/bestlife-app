@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { SwipeRow } from "@/components/swipe-row";
 import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
-import { getFood } from "@/data/foods";
+import { getFood } from "@/lib/catalog";
 import { mealLabel } from "@/features/food/meal-types";
 import { useDailyLog } from "@/store/daily-log";
 

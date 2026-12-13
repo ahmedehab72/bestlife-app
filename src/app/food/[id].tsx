@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { Button, Card, Chip, EmptyState, Header, Icon, Screen, Text, useToast } from "@/components/ui";
-import { getFood } from "@/data/foods";
+import { getFood } from "@/lib/catalog";
 import { defaultMealType, isMealType, MEAL_TYPES } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
 import { useDailyLog } from "@/store/daily-log";

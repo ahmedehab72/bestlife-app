@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { Button, Chip, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
-import { FOODS, getFood } from "@/data/foods";
+import { getFood, useFoods } from "@/lib/catalog";
 import { defaultMealType, isMealType, MEAL_TYPES } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
 import { useDailyLog } from "@/store/daily-log";
@@ -14,6 +14,7 @@ import type { FoodItem, MealType } from "@/types";
 type Tab = "recent" | "favorites" | "all";
 
 export default function AddFood() {
+  const FOODS = useFoods();
   const router = useRouter();
   const params = useLocalSearchParams<{ meal?: string }>();
   const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());

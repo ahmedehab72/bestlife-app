@@ -1,4 +1,4 @@
-import { getFood } from "@/data/foods";
+import { getFood } from "@/lib/catalog";
 import type { Macros, Meal, MealType } from "@/types";
 
 import { uid } from "./date";

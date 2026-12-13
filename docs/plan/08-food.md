@@ -1,6 +1,6 @@
 # 08 — Food (تتبع الأكل)
 
-**الحالة:** 🎨 ⬜ · 💻 ⬜
+**الحالة:** 🎨 — (اتبنت مباشرة بالكود) · 💻 🟡 (lint/tsc عدّوا — فاضل مراجعة على الموبايل)
 **يعتمد على:** [01](01-design-system.md)، [02](02-app-foundation.md)
 **المرجع:** ⚠️ **ملوش تصميم** — هيتصمم من الأول بنفس pattern الـ Add drink بتاع Sipply + الماكروز من HealthSync Profile
 
@@ -10,22 +10,32 @@
 
 | الشاشة | المحتوى | 🎨 | 💻 |
 |---|---|---|---|
-| Food home | السعرات المتبقية (هدف − أكل + محروق)، الماكروز (3 bars)، الوجبات: فطار / غدا / عشا / snacks | [ ] | [ ] |
-| Add food (modal) | Search، Recent، Favorites، اختيار الوجبة | [ ] | [ ] |
-| Food detail / portion | الحصة (جرامات / عدد)، السعرات والماكروز بتتحسب live، Add | [ ] | [ ] |
-| Meal detail | الأكلات في الوجبة + الإجمالي + تعديل/حذف | [ ] | [ ] |
-| Meal plans | وجبات مقترحة حسب الهدف (من HealthSync Home) | [ ] | [ ] |
+| Food home | السعرات المتبقية (هدف − أكل + محروق)، الماكروز (3 bars)، الوجبات: فطار / غدا / عشا / snacks | — | [x] |
+| Add food (modal) | Search، Recent، Favorites، اختيار الوجبة | — | [x] |
+| Food detail / portion | الحصة (جرامات / عدد)، السعرات والماكروز بتتحسب live، Add | — | [x] |
+| Meal detail | الأكلات في الوجبة + الإجمالي + تعديل/حذف | — | [x] |
+| Meal plans | وجبات مقترحة حسب الهدف (من HealthSync Home) | — | [x] |
 
 ## 🎨 ملاحظات التصميم
 
-- [ ] 2 mockup لـ Food home نختار منهم ✋
-- [ ] Nutrition tab: إزاي نبدّل بين Water و Food (segmented control فوق؟ ولا شاشة واحدة فيها الاتنين؟) ✋
+- [x] 2 mockup لـ Food home نختار منهم ✋
+- [x] Nutrition tab: إزاي نبدّل بين Water و Food (segmented control فوق؟ ولا شاشة واحدة فيها الاتنين؟) ✋
 
 ## 💻 تفاصيل الكود
 
-- [ ] Search في الـ food database (mock)
-- [ ] Recent + Favorites
-- [ ] حساب الماكروز حسب الحصة
-- [ ] السعرات المحروقة من التمارين تزوّد المسموح
-- [ ] حذف وتعديل أكلة
-- [ ] lint + typecheck ✔
+- [x] Search في الـ food database (mock)
+- [x] Recent + Favorites
+- [x] حساب الماكروز حسب الحصة
+- [x] السعرات المحروقة من التمارين تزوّد المسموح
+- [x] حذف وتعديل أكلة
+- [x] lint + typecheck ✔
+- [ ] مراجعة على الموبايل
+
+## ملاحظات
+
+- القرارات: Food home بتصميم واحد (كارت سعرات غامق + ماكروز + 4 وجبات)، و Water/Food بـ segmented في نفس الـ tab.
+- السعرات المتبقية = الهدف − الأكل + المحروق من التمارين.
+- الأكل بيتضاف لوجبة من نوعها (`addFoodToMeal`): لو الوجبة موجودة بيزوّد عليها. التعديل/الحذف من `meal/[id]` (± 0.5 حصة، swipe لحذف أكلة، حذف الوجبة).
+- `add-food`: Search + Recent (من السجل) + Favorites (القلب) + All. `food/[id]`: الحصة (0.5×–20×) والماكروز live.
+- الحصة بعدد الحصص بس (مفيش جرامات لأن الداتا بحصص ثابتة).
+- Meal plans: وجبات مقترحة حسب هدفك (`data/meal-plans.ts`) بزرار "Add to today".

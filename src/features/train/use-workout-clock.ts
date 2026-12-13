@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 export function useWorkoutClock(totalMs: number) {
   const acc = useRef(0);
-  const runStart = useRef<number | null>(Date.now());
+  const runStart = useRef<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(true);
 
@@ -14,6 +14,11 @@ export function useWorkoutClock(totalMs: number) {
     const live = runStart.current === null ? 0 : Date.now() - runStart.current;
     return Math.min(totalMs, acc.current + live);
   }, [totalMs]);
+
+  // Start the clock on mount.
+  useEffect(() => {
+    runStart.current = Date.now();
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setElapsed(read()), 200);

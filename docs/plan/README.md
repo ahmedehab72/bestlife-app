@@ -30,9 +30,9 @@
 | 03 | [Today](03-today.md) | الشاشة الرئيسية (ملخص اليوم) | — | 🟡 |
 | 04 | [Auth](04-auth.md) | Splash، Login، Sign up، OTP، Forgot | — | 🟡 |
 | 05 | [Onboarding](05-onboarding.md) | الـ 12 خطوة + Plan ready | — | 🟡 |
-| 06 | [Train](06-train.md) | التمارين، الـ Workout player، الجدولة | ⬜ | ⬜ |
-| 07 | [Water](07-water.md) | تتبع المية والمشروبات | ⬜ | ⬜ |
-| 08 | [Food](08-food.md) | تتبع الأكل والسعرات والماكروز | ⬜ | ⬜ |
+| 06 | [Train](06-train.md) | التمارين، الـ Workout player، الجدولة | — | 🟡 |
+| 07 | [Water](07-water.md) | تتبع المية والمشروبات | — | 🟡 |
+| 08 | [Food](08-food.md) | تتبع الأكل والسعرات والماكروز | — | 🟡 |
 | 09 | [Progress](09-progress.md) | Dashboard، Stats، Streak، Achievements | ⬜ | ⬜ |
 | 10 | [Profile & Settings](10-profile-settings.md) | البروفايل، الإعدادات، التذكيرات، الإشعارات | ⬜ | ⬜ |
 | 11 | [States & Polish](11-states-polish.md) | Empty/loading states، Animations، Prototype | ⬜ | ⬜ |

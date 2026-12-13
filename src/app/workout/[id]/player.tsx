@@ -18,10 +18,10 @@ export default function WorkoutPlayer() {
   const exercise = getExercise(id);
 
   const routine = useMemo(() => (exercise ? getRoutine(exercise) : []), [exercise]);
-  const ends = useMemo(() => {
-    let t = 0;
-    return routine.map((m) => (t += m.seconds * 1000));
-  }, [routine]);
+  const ends = useMemo(
+    () => routine.reduce<number[]>((acc, m) => [...acc, (acc[acc.length - 1] ?? 0) + m.seconds * 1000], []),
+    [routine],
+  );
   const totalMs = ends[ends.length - 1] ?? 0;
 
   const { elapsed, running, pause, resume, seek } = useWorkoutClock(totalMs);

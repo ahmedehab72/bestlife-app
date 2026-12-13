@@ -13,7 +13,7 @@ import { Timeline } from "@/features/today/timeline";
 import { WorkoutHero } from "@/features/today/workout-hero";
 import { useStreak } from "@/store/selectors";
 import { CATEGORY_IMAGE, EXERCISE_CATEGORIES } from "@/data/exercises";
-import { MEAL_PLANS } from "@/data/meal-plans";
+import { useMealPlans } from "@/lib/catalog";
 import { totalsFor } from "@/lib/nutrition";
 import { useUser } from "@/store/user";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -25,7 +25,8 @@ export default function Home() {
   const setOpen = useDrawer((s) => s.setOpen);
   const streak = useStreak();
 
-  const meals = MEAL_PLANS.filter((p) => p.image);
+  const mealPlans = useMealPlans();
+  const meals = mealPlans.filter((p) => p.image);
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
 
   return (

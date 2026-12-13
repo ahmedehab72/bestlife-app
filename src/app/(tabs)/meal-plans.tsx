@@ -6,9 +6,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Photo } from "@/components/photo";
 import { Button, Card, Chip, SegmentedControl, Text, useToast } from "@/components/ui";
 import { getFood } from "@/data/foods";
-import { MEAL_PLANS, type MealPlan } from "@/data/meal-plans";
+import type { MealPlan } from "@/data/meal-plans";
 import { FoodHome } from "@/features/food/food-home";
 import { mealLabel } from "@/features/food/meal-types";
+import { useMealPlans } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
 import { useDailyLog } from "@/store/daily-log";
@@ -17,11 +18,12 @@ import { useUser } from "@/store/user";
 /** Meal Plans tab: suggested plans (with photos) and today's food diary. */
 export default function MealPlans() {
   const toast = useToast();
+  const mealPlans = useMealPlans();
   const goal = useUser((s) => s.user?.goal ?? "maintain");
   const [section, setSection] = useState<"plans" | "today">("plans");
 
-  const plans = MEAL_PLANS.filter((p) => p.goals.includes(goal));
-  const featured = MEAL_PLANS.filter((p) => p.image);
+  const plans = mealPlans.filter((p) => p.goals.includes(goal));
+  const featured = mealPlans.filter((p) => p.image);
   const others = plans.filter((p) => !p.image);
 
   const add = (plan: MealPlan) => {

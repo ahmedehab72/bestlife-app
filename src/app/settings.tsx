@@ -1,9 +1,10 @@
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
-import { BellRing, KeyRound, Languages, LogOut } from "lucide-react-native";
-import { View } from "react-native";
+import { BellRing, KeyRound, Languages, LogOut, Trash2 } from "lucide-react-native";
+import { Alert, View } from "react-native";
 
 import { Button, ListRow, Screen, SegmentedControl, Header, Text, useToast } from "@/components/ui";
+import { supabase } from "@/lib/supabase";
 import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
 
@@ -15,6 +16,27 @@ export default function SettingsScreen() {
   const setWeightUnit = useSettings((s) => s.setWeightUnit);
   const setVolumeUnit = useSettings((s) => s.setVolumeUnit);
   const signOut = useSession((s) => s.signOut);
+
+  const confirmDelete = () =>
+    Alert.alert(
+      "Delete your account?",
+      "This permanently deletes your profile, goals and all your logs. It can't be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            const { error } = await supabase.rpc("delete_my_account");
+            if (error) {
+              toast.show({ message: "Couldn't delete. Check your connection and try again." });
+              return;
+            }
+            await supabase.auth.signOut({ scope: "local" });
+          },
+        },
+      ],
+    );
 
   return (
     <Screen className="gap-6">
@@ -43,6 +65,7 @@ export default function SettingsScreen() {
       </View>
 
       <Button label="Log out" icon={LogOut} variant="secondary" block onPress={signOut} />
+      <Button label="Delete account" icon={Trash2} variant="ghost" block onPress={confirmDelete} />
       <Text variant="bodySm" tone="muted" className="text-center">
         BestLife {Constants.expoConfig?.version ?? ""}
       </Text>

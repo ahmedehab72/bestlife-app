@@ -81,6 +81,7 @@ export default function RootLayout() {
           <Stack.Screen name="achievements" />
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="goals" />
+          <Stack.Screen name="goals-info" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="change-password" />
           <Stack.Screen name="reminders" />

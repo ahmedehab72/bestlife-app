@@ -1,4 +1,5 @@
-import { RotateCcw } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { Info, RotateCcw } from "lucide-react-native";
 import { View } from "react-native";
 
 import { Button, Header, Screen, Text, useToast } from "@/components/ui";
@@ -11,6 +12,7 @@ import { useUser } from "@/store/user";
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 export default function Goals() {
+  const router = useRouter();
   const toast = useToast();
   const goals = useGoals((s) => s.goals);
   const setGoals = useGoals((s) => s.setGoals);
@@ -43,6 +45,7 @@ export default function Goals() {
         <StepperRow label="Steps" display={goals.steps.toLocaleString("en-US")} onDecrease={() => setGoals({ steps: clamp(goals.steps - 500, 1000, 40000) })} onIncrease={() => setGoals({ steps: clamp(goals.steps + 500, 1000, 40000) })} />
         <StepperRow label="Workout" display={`${goals.workoutMinutes} min`} onDecrease={() => setGoals({ workoutMinutes: clamp(goals.workoutMinutes - 5, 5, 240) })} onIncrease={() => setGoals({ workoutMinutes: clamp(goals.workoutMinutes + 5, 5, 240) })} />
       </View>
+      <Button label="How are these calculated?" icon={Info} variant="soft" block onPress={() => router.push("/goals-info")} />
       <Button label="Reset to recommended" icon={RotateCcw} variant="secondary" block onPress={reset} />
       <Text variant="bodySm" tone="muted">
         Water goal is shown in {volumeUnit}. It also grows by 500 ml for every hour you train.

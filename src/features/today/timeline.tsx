@@ -1,7 +1,7 @@
 import { Droplet, Dumbbell, Plus, Utensils } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { EmptyState, ListRow, Text } from "@/components/ui";
 import { getDrinkType } from "@/data/drinks";
@@ -22,7 +22,7 @@ const timeLabel = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 /** Everything logged today (drinks, meals, workouts), newest first. */
-export function Timeline() {
+export function Timeline({ limit }: { limit?: number }) {
   const router = useRouter();
   const day = useDayLog();
 
@@ -55,6 +55,9 @@ export function Timeline() {
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
+  const shown = limit ? entries.slice(0, limit) : entries;
+  const hidden = entries.length - shown.length;
+
   return (
     <View className="gap-3">
       <Text variant="h3">Today&apos;s log</Text>
@@ -68,7 +71,7 @@ export function Timeline() {
         />
       ) : (
         <View className="gap-2">
-          {entries.map((e) => (
+          {shown.map((e) => (
             <ListRow
               key={e.id}
               icon={e.icon}
@@ -78,6 +81,13 @@ export function Timeline() {
               value={e.value}
             />
           ))}
+          {hidden > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push("/today")} className="items-center py-2 active:opacity-70">
+              <Text variant="label" tone="accent">
+                See all ({entries.length})
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       )}
     </View>

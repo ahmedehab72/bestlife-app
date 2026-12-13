@@ -77,6 +77,7 @@ export function Button({
         haptics.tap();
         onPress?.(e);
       }}
+      hitSlop={size === "sm" ? 6 : undefined}
       className={cn(button({ variant, size, block, disabled: inactive }), className)}
       {...props}
     >

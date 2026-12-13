@@ -42,6 +42,7 @@ export default function AddDrink() {
     const at = new Date(Math.max(startOfDay.getTime(), Date.now() - offset * 60_000));
 
     useDailyLog.getState().addDrink(typeId, amount, toDateKey(), at);
+    haptics.success();
     toast.show({
       message: `Added ${vol(amount)} of ${type?.name.toLowerCase() ?? "drink"}`,
       actionLabel: "Undo",

@@ -25,6 +25,7 @@ export function Chip({ label, selected, className, onPress, ...props }: ChipProp
         selected ? "border-forest bg-forest" : "border-line bg-surface active:bg-line/40",
         className,
       )}
+      hitSlop={2}
       {...props}
     >
       <Text variant="label" className={selected ? "text-surface" : "text-forest"}>

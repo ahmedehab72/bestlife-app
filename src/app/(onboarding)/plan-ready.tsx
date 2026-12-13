@@ -26,7 +26,7 @@ export default function PlanReady() {
   return (
     <Screen footer={<Button label="Start" block onPress={start} />}>
       <View className="gap-2 pb-6 pt-10">
-        <Text variant="caption" className="text-pink">
+        <Text variant="caption" tone="accent">
           All set
         </Text>
         <Text variant="h1">Your plan is ready</Text>

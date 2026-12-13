@@ -3,6 +3,7 @@ import { Droplet, Dumbbell, Utensils } from "lucide-react-native";
 import { View } from "react-native";
 
 import { Button, QuickAddTile, Text, useToast } from "@/components/ui";
+import { haptics } from "@/lib/haptics";
 import { toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
 import { useUnits } from "@/store/settings";
@@ -18,6 +19,7 @@ export function QuickAdd() {
   const addWater = (ml: number) => {
     const { addDrink, removeDrink } = useDailyLog.getState();
     addDrink("water", ml);
+    haptics.success();
     toast.show({
       message: `Added ${vol(ml)} of water`,
       actionLabel: "Undo",

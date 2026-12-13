@@ -40,7 +40,7 @@ export default function WorkoutDetail() {
     >
       <Header />
       <Card tone="dark" className="mb-6 gap-4 p-5">
-        <Text variant="caption" className="text-pink">
+        <Text variant="caption" className="text-pink-soft">
           {exercise.category.replace("-", " ")}
           {exercise.muscle ? ` · ${exercise.muscle}` : ""}
         </Text>

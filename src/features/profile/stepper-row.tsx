@@ -24,13 +24,13 @@ export function StepperRow({ label, display, onDecrease, onIncrease }: Props) {
         {label}
       </Text>
       <View className="flex-row items-center gap-3">
-        <Pressable accessibilityLabel={`Decrease ${label}`} onPress={press(onDecrease)} className="size-10 items-center justify-center rounded-full border border-line active:opacity-70">
+        <Pressable hitSlop={4} accessibilityLabel={`Decrease ${label}`} onPress={press(onDecrease)} className="size-10 items-center justify-center rounded-full border border-line active:opacity-70">
           <Icon icon={Minus} size={18} />
         </Pressable>
         <Text variant="label" className="min-w-[84px] text-center">
           {display}
         </Text>
-        <Pressable accessibilityLabel={`Increase ${label}`} onPress={press(onIncrease)} className="size-10 items-center justify-center rounded-full border border-line active:opacity-70">
+        <Pressable hitSlop={4} accessibilityLabel={`Increase ${label}`} onPress={press(onIncrease)} className="size-10 items-center justify-center rounded-full border border-line active:opacity-70">
           <Icon icon={Plus} size={18} />
         </Pressable>
       </View>

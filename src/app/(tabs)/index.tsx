@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/reveal";
 import { Screen } from "@/components/ui";
 import { DailyRings } from "@/features/today/daily-rings";
 import { Greeting } from "@/features/today/greeting";
@@ -14,12 +15,20 @@ export default function Today() {
 
   return (
     <Screen className="gap-6 pb-32 pt-4">
-      <Greeting name={name} streak={streak} />
-      <DailyRings />
-      <QuickAdd />
+      <Reveal>
+        <Greeting name={name} streak={streak} />
+      </Reveal>
+      <Reveal index={1}>
+        <DailyRings />
+      </Reveal>
+      <Reveal index={2}>
+        <QuickAdd />
+      </Reveal>
       <WorkoutHero />
       <NextReminder />
-      <Timeline />
+      <Reveal index={3}>
+        <Timeline />
+      </Reveal>
     </Screen>
   );
 }

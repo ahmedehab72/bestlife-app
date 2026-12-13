@@ -20,7 +20,7 @@ const text = tv({
     tone: {
       default: "",
       muted: "text-muted",
-      accent: "text-pink",
+      accent: "text-pink-strong",
       inverse: "text-surface",
       danger: "text-danger",
     },

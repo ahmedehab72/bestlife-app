@@ -1,9 +1,10 @@
 import "@/global.css";
 
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
+import { ErrorState } from "@/components/ui";
 import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
@@ -18,6 +19,11 @@ import { useUser } from "@/store/user";
 SplashScreen.preventAutoHideAsync();
 
 const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings];
+
+/** Catches render errors in any screen and offers a retry instead of a blank crash. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return <ErrorState onAction={retry} />;
+}
 
 export const unstable_settings = { anchor: "(tabs)" };
 

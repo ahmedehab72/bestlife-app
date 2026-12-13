@@ -1,15 +1,21 @@
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 import { PartyPopper } from "lucide-react-native";
 import { View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 
 import { Button, Icon, Text } from "@/components/ui";
+import { haptics } from "@/lib/haptics";
 import { useTodaySummary } from "@/store/selectors";
 
 /** Celebration shown once per day when the water goal is reached. */
 export default function GoalReached() {
   const router = useRouter();
   const { goals } = useTodaySummary();
+
+  useEffect(() => {
+    haptics.success();
+  }, []);
 
   return (
     <View className="flex-1 items-center justify-center bg-forest/60 px-6">

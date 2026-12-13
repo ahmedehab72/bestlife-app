@@ -33,7 +33,7 @@ export function WorkoutHero() {
 
   return (
     <Card tone="dark" className="gap-4 p-5">
-      <Text variant="caption" className="text-pink">
+      <Text variant="caption" className="text-pink-soft">
         {day.workouts.length > 0 ? "Next up" : "Today's workout"}
       </Text>
       <View className="gap-1">

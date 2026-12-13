@@ -89,6 +89,7 @@ export default function MealDetail() {
                   </Text>
                 </View>
                 <Pressable
+                  hitSlop={6}
                   accessibilityLabel="Less"
                   onPress={() => (it.servings <= 0.5 ? removeItem(it.foodId) : setServings(it.foodId, it.servings - 0.5))}
                   className="size-9 items-center justify-center rounded-full border border-line"
@@ -99,6 +100,7 @@ export default function MealDetail() {
                   {it.servings}
                 </Text>
                 <Pressable
+                  hitSlop={6}
                   accessibilityLabel="More"
                   onPress={() => setServings(it.foodId, it.servings + 0.5)}
                   className="size-9 items-center justify-center rounded-full border border-line"

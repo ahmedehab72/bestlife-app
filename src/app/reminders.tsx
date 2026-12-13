@@ -82,13 +82,13 @@ export default function Reminders() {
                 <View className="flex-row items-center justify-between">
                   <Text variant="label">Time</Text>
                   <View className="flex-row items-center gap-3">
-                    <Pressable accessibilityLabel="Earlier" onPress={() => update(r.id, { time: shiftTime(r.time, -15) })} className="size-10 items-center justify-center rounded-full border border-line">
+                    <Pressable hitSlop={6} accessibilityLabel="Earlier" onPress={() => update(r.id, { time: shiftTime(r.time, -15) })} className="size-10 items-center justify-center rounded-full border border-line">
                       <Icon icon={Minus} size={18} />
                     </Pressable>
                     <Text variant="h3" className="w-16 text-center">
                       {r.time}
                     </Text>
-                    <Pressable accessibilityLabel="Later" onPress={() => update(r.id, { time: shiftTime(r.time, 15) })} className="size-10 items-center justify-center rounded-full border border-line">
+                    <Pressable hitSlop={6} accessibilityLabel="Later" onPress={() => update(r.id, { time: shiftTime(r.time, 15) })} className="size-10 items-center justify-center rounded-full border border-line">
                       <Icon icon={Plus} size={18} />
                     </Pressable>
                   </View>
@@ -99,6 +99,7 @@ export default function Reminders() {
                   <Pressable
                     key={i}
                     accessibilityRole="button"
+                    hitSlop={2}
                     accessibilityLabel={DAY_NAMES[i]}
                     accessibilityState={{ selected: r.days.includes(i) }}
                     onPress={() => toggleDay(r, i)}

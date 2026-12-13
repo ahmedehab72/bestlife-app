@@ -23,6 +23,8 @@
   /* ── Accent (10%) ───────────────────────── */
   --color-pink: #ff3ea5;
   --color-pink-soft: #ffe0f0;
+  /* Darker pink for small text on cream (the bright pink is only 2.8:1 there). */
+  --color-pink-strong: #b80f5a;
 
   /* ── Tracking colors ────────────────────── */
   --color-water: #5ba4c4;
@@ -33,7 +35,7 @@
   --color-sage-soft: #e1ece4;
 
   /* ── Status ─────────────────────────────── */
-  --color-danger: #d64545;
+  --color-danger: #b93636;
   --color-danger-soft: #f8dcdc;
 
   /* ── Fonts (one family per weight on RN) ── */

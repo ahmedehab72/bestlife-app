@@ -3,6 +3,7 @@ export * from "./button";
 export * from "./card";
 export * from "./chip";
 export * from "./empty-state";
+export * from "./error-state";
 export * from "./header";
 export * from "./icon";
 export * from "./input";

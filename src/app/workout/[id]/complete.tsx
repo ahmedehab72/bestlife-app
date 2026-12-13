@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { Button, Icon, Screen, StatTile, Text, useToast } from "@/components/ui";
 import { getExercise } from "@/data/exercises";
+import { haptics } from "@/lib/haptics";
 import { WORKOUT_WATER_ML_PER_HOUR } from "@/lib/goals";
 import { useDailyLog } from "@/store/daily-log";
 
@@ -25,6 +26,7 @@ export default function WorkoutComplete() {
     if (!exercise || saved) return;
     setSaved(true);
     addWorkout({ exerciseId: exercise.id, durationMin, kcal });
+    haptics.success();
     toast.show({ message: "Workout saved to today" });
     router.dismissAll();
   };

@@ -1,34 +1,103 @@
-import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Heart, Search, UtensilsCrossed } from "lucide-react-native";
+import { useMemo, useState } from "react";
+import { Pressable, View } from "react-native";
 
-import { Button, Screen, Text } from "@/components/ui";
-import { FOODS } from "@/data/foods";
-import { buildMeal } from "@/lib/nutrition";
+import { Button, Chip, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
+import { FOODS, getFood } from "@/data/foods";
+import { defaultMealType, isMealType, MEAL_TYPES } from "@/features/food/meal-types";
+import { haptics } from "@/lib/haptics";
 import { useDailyLog } from "@/store/daily-log";
+import { usePrefs } from "@/store/prefs";
+import type { FoodItem, MealType } from "@/types";
 
-/** Placeholder modal — the real UI is built in docs/plan/08. */
+type Tab = "recent" | "favorites" | "all";
+
 export default function AddFood() {
   const router = useRouter();
-  const addMeal = useDailyLog((s) => s.addMeal);
+  const params = useLocalSearchParams<{ meal?: string }>();
+  const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<Tab>("recent");
+
+  const logs = useDailyLog((s) => s.logs);
+  const favorites = usePrefs((s) => s.favoriteFoods);
+  const toggleFavorite = usePrefs((s) => s.toggleFavorite);
+
+  const recent = useMemo(() => {
+    const meals = Object.values(logs).flatMap((d) => d.meals).sort((a, b) => b.at.localeCompare(a.at));
+    const ids: string[] = [];
+    for (const m of meals) for (const it of m.items) if (!ids.includes(it.foodId)) ids.push(it.foodId);
+    return ids.slice(0, 15).map(getFood).filter((f): f is FoodItem => !!f);
+  }, [logs]);
+
+  const q = query.trim().toLowerCase();
+  const list: FoodItem[] = q
+    ? FOODS.filter((f) => f.name.toLowerCase().includes(q))
+    : tab === "recent"
+      ? recent
+      : tab === "favorites"
+        ? favorites.map(getFood).filter((f): f is FoodItem => !!f)
+        : FOODS;
 
   return (
-    <Screen className="gap-4 pt-6">
-      <Text variant="h1">Add food</Text>
-      <View className="gap-2">
-        {FOODS.slice(0, 3).map((f) => (
-          <Button
-            key={f.id}
-            label={`${f.name} · ${f.calories} kcal`}
-            variant="soft"
-            block
-            onPress={() => {
-              addMeal(buildMeal("snack", [{ foodId: f.id, servings: 1 }]));
-              router.back();
-            }}
-          />
+    <Screen className="gap-4">
+      <Header title="Add food" hideBack right={<Button label="Close" variant="ghost" size="sm" onPress={() => router.back()} />} />
+      <Input icon={Search} placeholder="Search foods" value={query} onChangeText={setQuery} returnKeyType="search" />
+      <View className="flex-row flex-wrap gap-2">
+        {MEAL_TYPES.map((m) => (
+          <Chip key={m.id} label={m.label} selected={meal === m.id} onPress={() => setMeal(m.id)} />
         ))}
       </View>
-      <Button label="Close" variant="ghost" block onPress={() => router.back()} />
+      {q ? null : (
+        <SegmentedControl
+          options={[
+            { value: "recent", label: "Recent" },
+            { value: "favorites", label: "Favorites" },
+            { value: "all", label: "All" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      )}
+
+      {list.length === 0 ? (
+        <EmptyState
+          icon={q ? Search : tab === "favorites" ? Heart : UtensilsCrossed}
+          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : "Nothing here yet"}
+          description={tab === "favorites" && !q ? "Tap the heart on a food to save it." : undefined}
+          className="py-6"
+        />
+      ) : (
+        <View className="gap-2">
+          {list.map((f) => (
+            <View key={f.id} className="flex-row items-center rounded-card border border-line bg-surface">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: "/food/[id]", params: { id: f.id, meal } })}
+                className="flex-1 gap-0.5 p-4 active:opacity-70"
+              >
+                <Text variant="label">{f.name}</Text>
+                <Text variant="bodySm" tone="muted">
+                  {f.serving} · {f.calories} kcal
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={favorites.includes(f.id) ? "Remove from favorites" : "Add to favorites"}
+                hitSlop={8}
+                onPress={() => {
+                  haptics.select();
+                  toggleFavorite(f.id);
+                }}
+                className="size-12 items-center justify-center"
+              >
+                <Icon icon={Heart} size={20} color={favorites.includes(f.id) ? "pink" : "muted"} />
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      )}
     </Screen>
   );
 }

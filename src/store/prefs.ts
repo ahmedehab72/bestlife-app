@@ -1,0 +1,65 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import { uid } from "@/lib/date";
+
+import { persistOptions } from "./storage";
+
+export type Cup = { id: string; name: string; ml: number };
+export type ScheduledWorkout = {
+  id: string;
+  exerciseId: string;
+  /** 0 = Sunday … 6 = Saturday */
+  weekday: number;
+  /** "HH:mm" */
+  time: string;
+  reminder: boolean;
+};
+
+type PrefsState = {
+  cups: Cup[];
+  addCup: (name: string, ml: number) => void;
+  removeCup: (id: string) => void;
+
+  favoriteFoods: string[];
+  toggleFavorite: (foodId: string) => void;
+
+  schedule: ScheduledWorkout[];
+  addScheduled: (s: Omit<ScheduledWorkout, "id">) => void;
+  removeScheduled: (id: string) => void;
+
+  /** "YYYY-MM-DD" of the last day the "goal reached" screen was shown. */
+  goalCelebratedOn: string | null;
+  markGoalCelebrated: (date: string) => void;
+};
+
+/** Small user-owned lists and flags that must survive restarts. */
+export const usePrefs = create<PrefsState>()(
+  persist(
+    (set) => ({
+      cups: [
+        { id: "cup-glass", name: "Glass", ml: 250 },
+        { id: "cup-mug", name: "Mug", ml: 300 },
+        { id: "cup-bottle", name: "Bottle", ml: 500 },
+      ],
+      addCup: (name, ml) => set((s) => ({ cups: [...s.cups, { id: uid(), name, ml }] })),
+      removeCup: (id) => set((s) => ({ cups: s.cups.filter((c) => c.id !== id) })),
+
+      favoriteFoods: [],
+      toggleFavorite: (foodId) =>
+        set((s) => ({
+          favoriteFoods: s.favoriteFoods.includes(foodId)
+            ? s.favoriteFoods.filter((f) => f !== foodId)
+            : [...s.favoriteFoods, foodId],
+        })),
+
+      schedule: [],
+      addScheduled: (item) => set((s) => ({ schedule: [...s.schedule, { ...item, id: uid() }] })),
+      removeScheduled: (id) => set((s) => ({ schedule: s.schedule.filter((x) => x.id !== id) })),
+
+      goalCelebratedOn: null,
+      markGoalCelebrated: (date) => set({ goalCelebratedOn: date }),
+    }),
+    persistOptions("prefs"),
+  ),
+);

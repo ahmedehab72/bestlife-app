@@ -18,7 +18,7 @@ export default function Welcome() {
         style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
       />
       <View pointerEvents="none" className="absolute inset-0 bg-forest/75" />
-      <SafeAreaView style={{ flex: 1 }} className="px-5 pb-4" edges={["top", "bottom"]}>
+      <SafeAreaView style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 16 }} edges={["top", "bottom"]}>
         <View style={{ flex: 1 }} className="items-center justify-center gap-4">
           <Logo size={120} variant="light" />
           <Text variant="display" tone="inverse">

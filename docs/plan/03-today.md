@@ -1,6 +1,6 @@
 # 03 — Today (الشاشة الرئيسية)
 
-**الحالة:** 🎨 ⬜ · 💻 ⬜
+**الحالة:** 🎨 — (اتبنت مباشرة بالكود بأسلوب واحد) · 💻 🟡 (lint/tsc عدّوا — فاضل مراجعة على الموبايل)
 **يعتمد على:** [01](01-design-system.md)، [02](02-app-foundation.md)
 
 الشاشة اللي المستخدم بيفتح عليها. بتلخّص يومه كله في نظرة واحدة.
@@ -26,10 +26,17 @@
 
 ## 💻 كود
 
-- [ ] `src/app/(tabs)/index.tsx`
-- [ ] Greeting header + streak
-- [ ] Daily rings (متصلة بالـ store)
-- [ ] Quick add (مية بتتسجل فوراً + Toast)
-- [ ] Hero card للتمرين
-- [ ] Timeline
-- [ ] lint + typecheck ✔
+- [x] `src/app/(tabs)/index.tsx`
+- [x] Greeting header + streak
+- [x] Daily rings (متصلة بالـ store)
+- [x] Quick add (مية بتتسجل فوراً + Toast)
+- [x] Hero card للتمرين
+- [x] Timeline
+- [x] lint + typecheck ✔
+- [ ] مراجعة على الموبايل
+
+## ملاحظات
+
+- اتعملت بأسلوب واحد (حلقات + hero غامق + timeline) بدل 3 mockups. لو عايز أسلوب تاني قولّي.
+- الكود في `src/features/today/`. الـ Quick add للمية فيه Undo. الـ "Next glass" مؤقت (كل ساعتين بين الصحيان والنوم) لحد خطوة 10.
+- Bottom sheet لـ Quick add اتأجل: الأزرار مباشرة على الشاشة.

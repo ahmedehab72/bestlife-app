@@ -1,20 +1,32 @@
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { Button, Logo, Screen, Text } from "@/components/ui";
-import { useSession } from "@/store/session";
 
-/** Placeholder — the real Auth screens are built in docs/plan/04. */
 export default function Welcome() {
-  const signIn = useSession((s) => s.signIn);
+  const router = useRouter();
 
   return (
-    <Screen scroll={false} className="items-center justify-center gap-6">
-      <Logo />
-      <View className="items-center gap-2">
-        <Text variant="h1">BestLife</Text>
-        <Text tone="muted">Auth screens coming in step 04.</Text>
+    <Screen
+      scroll={false}
+      footer={
+        <View className="gap-3 pb-2">
+          <Button label="Get started" block onPress={() => router.push("/sign-up")} />
+          <Button label="I already have an account" variant="secondary" block onPress={() => router.push("/login")} />
+        </View>
+      }
+    >
+      <View className="flex-1 items-center justify-center gap-6">
+        <Logo size={132} />
+        <View className="items-center gap-3 px-4">
+          <Text variant="display" className="text-center">
+            Your whole day,{"\n"}in one place
+          </Text>
+          <Text tone="muted" className="text-center">
+            Track workouts, water and meals — and see how every habit adds up.
+          </Text>
+        </View>
       </View>
-      <Button label="Continue (dev)" block onPress={signIn} />
     </Screen>
   );
 }

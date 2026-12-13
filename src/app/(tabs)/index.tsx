@@ -1,5 +1,3 @@
-import { View } from "react-native";
-
 import { Screen } from "@/components/ui";
 import { DailyRings } from "@/features/today/daily-rings";
 import { Greeting } from "@/features/today/greeting";
@@ -20,9 +18,7 @@ export default function Today() {
       <DailyRings />
       <QuickAdd />
       <WorkoutHero />
-      <View className="gap-3">
-        <NextReminder />
-      </View>
+      <NextReminder />
       <Timeline />
     </Screen>
   );

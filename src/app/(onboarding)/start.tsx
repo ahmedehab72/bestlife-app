@@ -1,30 +1,32 @@
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
-import { Button, Screen, Text } from "@/components/ui";
-import { DEMO_USER } from "@/data/demo-user";
-import { useGoals } from "@/store/goals";
-import { useSession } from "@/store/session";
+import { Button, Logo, Screen, Text } from "@/components/ui";
+import { usePendingSignup } from "@/features/auth/pending-signup";
+import { useOnboardingDraft } from "@/features/onboarding/draft";
 import { useUser } from "@/store/user";
 
-/** Placeholder — the 12-step flow is built in docs/plan/05. Saves a demo profile and finishes. */
-export default function Onboarding() {
-  const setUser = useUser((s) => s.setUser);
-  const recalculate = useGoals((s) => s.recalculate);
-  const completeOnboarding = useSession((s) => s.completeOnboarding);
+export default function OnboardingStart() {
+  const router = useRouter();
+  const name = usePendingSignup((s) => s.name) || useUser.getState().user?.name;
+  const reset = useOnboardingDraft((s) => s.reset);
 
-  const finish = () => {
-    setUser(DEMO_USER);
-    recalculate(DEMO_USER);
-    completeOnboarding();
+  const begin = () => {
+    reset();
+    router.push({ pathname: "/[step]", params: { step: "1" } });
   };
 
   return (
-    <Screen scroll={false} className="justify-center gap-6">
-      <View className="gap-2">
-        <Text variant="h1">Onboarding</Text>
-        <Text tone="muted">Coming in step 05. For now this saves a demo profile.</Text>
+    <Screen scroll={false} footer={<Button label="Let's go" block onPress={begin} />}>
+      <View className="flex-1 items-center justify-center gap-6 px-2">
+        <Logo size={110} />
+        <Text variant="display" className="text-center">
+          {name ? `Welcome, ${name.split(" ")[0]}` : "Welcome"}
+        </Text>
+        <Text tone="muted" className="text-center">
+          12 quick questions and we&apos;ll build a plan for your workouts, water and meals. Takes about a minute.
+        </Text>
       </View>
-      <Button label="Finish (dev)" block onPress={finish} />
     </Screen>
   );
 }

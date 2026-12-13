@@ -3,6 +3,8 @@ export type GoalType = "lose" | "maintain" | "gain";
 export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very-active";
 export type FitnessLevel = "beginner" | "intermediate" | "advanced";
 
+export type GoalFocus = "lose" | "gain-muscle" | "fitness" | "healthy";
+
 export type User = {
   name: string;
   email: string;
@@ -11,6 +13,11 @@ export type User = {
   weightKg: number;
   heightCm: number;
   goal: GoalType;
+  /** What the user picked in onboarding (maps onto `goal`). */
+  goalFocus: GoalFocus;
+  interests: string[];
+  targetWeightKg: number;
+  notifications: boolean;
   activity: ActivityLevel;
   level: FitnessLevel;
   /** "HH:mm" */

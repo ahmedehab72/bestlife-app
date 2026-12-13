@@ -57,7 +57,7 @@ export function Timeline() {
 
   return (
     <View className="gap-3">
-      <Text variant="h3">Today's log</Text>
+      <Text variant="h3">Today&apos;s log</Text>
       {entries.length === 0 ? (
         <EmptyState
           icon={Plus}

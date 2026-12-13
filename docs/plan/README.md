@@ -27,9 +27,9 @@
 | 00 | [Brand & Decisions](00-brand-and-decisions.md) | الاسم، اللوجو، الألوان، الخطوط | ✅ | — |
 | 01 | [Design System](01-design-system.md) | الألوان والخطوط والـ components | ✅ | ✅ |
 | 02 | [App Foundation](02-app-foundation.md) | الـ navigation، الـ mock data، الـ state | — | 🟡 |
-| 03 | [Today](03-today.md) | الشاشة الرئيسية (ملخص اليوم) | ⬜ | ⬜ |
-| 04 | [Auth](04-auth.md) | Splash، Login، Sign up، OTP، Forgot | ⬜ | ⬜ |
-| 05 | [Onboarding](05-onboarding.md) | الـ 12 خطوة + Plan ready | ⬜ | ⬜ |
+| 03 | [Today](03-today.md) | الشاشة الرئيسية (ملخص اليوم) | — | 🟡 |
+| 04 | [Auth](04-auth.md) | Splash، Login، Sign up، OTP، Forgot | — | 🟡 |
+| 05 | [Onboarding](05-onboarding.md) | الـ 12 خطوة + Plan ready | — | 🟡 |
 | 06 | [Train](06-train.md) | التمارين، الـ Workout player، الجدولة | ⬜ | ⬜ |
 | 07 | [Water](07-water.md) | تتبع المية والمشروبات | ⬜ | ⬜ |
 | 08 | [Food](08-food.md) | تتبع الأكل والسعرات والماكروز | ⬜ | ⬜ |

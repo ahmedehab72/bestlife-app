@@ -9,6 +9,8 @@ type SessionState = {
   signIn: () => void;
   completeOnboarding: () => void;
   signOut: () => void;
+  /** Called when a brand-new account is created, so onboarding runs again. */
+  resetOnboarding: () => void;
 };
 
 /** Drives the redirect logic in the root layout (auth → onboarding → tabs). */
@@ -19,7 +21,8 @@ export const useSession = create<SessionState>()(
       onboardingDone: false,
       signIn: () => set({ isSignedIn: true }),
       completeOnboarding: () => set({ onboardingDone: true }),
-      signOut: () => set({ isSignedIn: false, onboardingDone: false }),
+      signOut: () => set({ isSignedIn: false }),
+      resetOnboarding: () => set({ onboardingDone: false }),
     }),
     persistOptions("session"),
   ),

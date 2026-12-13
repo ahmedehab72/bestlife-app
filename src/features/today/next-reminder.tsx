@@ -13,10 +13,9 @@ export function nextGlassTime(now: Date, wake: string, sleep: string): string | 
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const start = toMinutes(wake);
   const end = toMinutes(sleep);
-  for (let t = Math.ceil((Math.max(nowMin + 1, start)) / 120) * 120; t <= end; t += 120) {
-    return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:00`;
-  }
-  return null;
+  const t = Math.ceil(Math.max(nowMin + 1, start) / 120) * 120;
+  if (t > end) return null;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:00`;
 }
 
 export function NextReminder() {

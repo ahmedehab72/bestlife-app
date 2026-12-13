@@ -16,12 +16,12 @@ export type StepProps = { onNext: () => void; nextLabel: string };
 /* ── 1 · Favorites (photo circles) ─────────────────────────── */
 
 const FAVORITES = [
-  { id: "running", label: "Running", image: "fav-running" },
+  { id: "running", label: "Running", image: "cat-cardio" },
   { id: "walking", label: "Walking", image: "fav-walking" },
   { id: "meal-plan", label: "Meal Plan", image: "fav-meal" },
   { id: "cycling", label: "Cycling", image: "fav-cycling" },
-  { id: "yoga", label: "Yoga", image: "fav-yoga" },
-  { id: "health", label: "Health", image: "fav-health" },
+  { id: "yoga", label: "Yoga", image: "cat-yoga" },
+  { id: "health", label: "Health", image: "cat-stretch" },
 ];
 
 function FavoritesStep() {

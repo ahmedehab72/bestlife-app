@@ -101,7 +101,7 @@ export default function Home() {
             </Text>
             <Button label="Start Exercise" variant="dark" size="sm" onPress={() => router.push("/exercise")} />
           </View>
-          <Photo name="banner-woman" className="h-full w-[42%]" />
+          <Photo name="banner-dumbbell" className="h-full w-[42%]" />
         </View>
 
         <View className="gap-3">

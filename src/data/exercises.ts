@@ -17,7 +17,7 @@ export const MUSCLE_GROUPS: { id: MuscleGroup; label: string }[] = [
 export const EXERCISES: Exercise[] = [
   // Cardio
   { id: "cardio-jump-rope", name: "Exercises with Jumping Rope", category: "cardio", level: "beginner", durationMin: 10, kcal: 110, image: "ex-jump-rope", description: "Skipping rounds with short breaks." },
-  { id: "cardio-run", name: "Easy Run", category: "cardio", level: "beginner", durationMin: 30, kcal: 300, image: "fav-running", description: "Steady conversational-pace run." },
+  { id: "cardio-run", name: "Easy Run", category: "cardio", level: "beginner", durationMin: 30, kcal: 300, image: "cat-cardio", description: "Steady conversational-pace run." },
   { id: "cardio-hiit", name: "HIIT Blast", category: "cardio", level: "advanced", durationMin: 25, kcal: 320, image: "ex-pushup", description: "Intervals of max effort and short rest." },
   { id: "cardio-cycle", name: "Cycling", category: "cardio", level: "beginner", durationMin: 40, kcal: 340, image: "fav-cycling", description: "Steady ride, indoor or outdoor." },
   // Full body
@@ -35,7 +35,7 @@ export const EXERCISES: Exercise[] = [
   { id: "gym-back", name: "Back Strength", category: "gym", muscle: "back", level: "intermediate", durationMin: 40, kcal: 280, image: "ex-curl", description: "Rows, pull-downs and deadlifts." },
   { id: "gym-posture", name: "Posture Fix", category: "gym", muscle: "back", level: "beginner", durationMin: 20, kcal: 110, image: "ex-stretch-arm", description: "Light band work for upper back." },
   // Yoga
-  { id: "yoga-morning-flow", name: "Morning Flow", category: "yoga", level: "beginner", durationMin: 20, kcal: 80, image: "fav-yoga", description: "Gentle sun-salutation sequence to wake the body up." },
+  { id: "yoga-morning-flow", name: "Morning Flow", category: "yoga", level: "beginner", durationMin: 20, kcal: 80, image: "cat-yoga", description: "Gentle sun-salutation sequence to wake the body up." },
   { id: "yoga-power", name: "Power Yoga", category: "yoga", level: "intermediate", durationMin: 40, kcal: 220, description: "Strength-building flow with longer holds." },
   { id: "yoga-evening", name: "Evening Wind-down", category: "yoga", level: "beginner", durationMin: 15, kcal: 50, description: "Slow stretches to prepare for sleep." },
   // Stretch
@@ -53,7 +53,7 @@ export const CATEGORY_IMAGE: Record<ExerciseCategory, string> = {
   gym: "cat-gym",
   cardio: "cat-cardio",
   stretch: "cat-stretch",
-  "full-body": "cat-full-body",
+  "full-body": "ex-jump-rope",
 };
 
 /** Photo for an exercise: its own, or its category's. */

@@ -76,7 +76,7 @@ export default function Schedule() {
 
   return (
     <View className="flex-1 bg-forest">
-      <Photo name="hero-schedule" className="h-[240px] w-full" />
+      <Photo name="hero-player" className="h-[240px] w-full" />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close"

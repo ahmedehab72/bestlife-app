@@ -1,6 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
+import { Platform } from "react-native";
 import { createJSONStorage, type PersistOptions } from "zustand/middleware";
+
+const noopStorage = {
+  getItem: async () => null,
+  setItem: async () => {},
+  removeItem: async () => {},
+};
 
 /** Shared persist config: JSON in AsyncStorage under a `bestlife:` key prefix. */
 export function persistOptions<T, P = T>(
@@ -9,7 +16,8 @@ export function persistOptions<T, P = T>(
 ): PersistOptions<T, P> {
   return {
     name: `bestlife:${name}`,
-    storage: createJSONStorage(() => AsyncStorage),
+    // Web server render (Node) has no `window`, which AsyncStorage needs: skip persistence there.
+    storage: createJSONStorage(() => (typeof window === "undefined" && Platform.OS === "web" ? noopStorage : AsyncStorage)),
     ...extra,
   } as PersistOptions<T, P>;
 }

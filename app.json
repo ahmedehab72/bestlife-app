@@ -2,6 +2,7 @@
   "expo": {
     "name": "BestLife",
     "slug": "bestlife",
+    "owner": "ahmedehabbs-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -40,6 +41,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0db05a57-6d0e-4672-a07f-97c9ca355026"
+      }
     }
   }
 }

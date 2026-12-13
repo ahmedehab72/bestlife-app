@@ -1,6 +1,6 @@
 import type { Tabs } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { Dumbbell, House, User, Utensils } from "lucide-react-native";
+import { Dumbbell, House, TrendingUp, User, Utensils } from "lucide-react-native";
 import type { ComponentProps } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +12,7 @@ const TABS: Record<string, { label: string; icon: LucideIcon }> = {
   index: { label: "Home", icon: House },
   "meal-plans": { label: "Meal Plans", icon: Utensils },
   exercise: { label: "Exercise", icon: Dumbbell },
+  progress: { label: "Progress", icon: TrendingUp },
   profile: { label: "Profile", icon: User },
 };
 

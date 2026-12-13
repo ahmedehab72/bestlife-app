@@ -1,6 +1,7 @@
 import { useRouter, type Href } from "expo-router";
 import {
   Bell,
+  Sparkles,
   CircleHelp,
   Droplet,
   Dumbbell,
@@ -27,6 +28,7 @@ export const useDrawer = create<{ open: boolean; setOpen: (open: boolean) => voi
 }));
 
 const ITEMS: { label: string; icon: LucideIcon; href: Href }[] = [
+  { label: "AI Assistant", icon: Sparkles, href: "/chat" },
   { label: "Dashboard", icon: LayoutGrid, href: "/dashboard" },
   { label: "My Progress", icon: TrendingUp, href: "/progress" },
   { label: "Training", icon: Dumbbell, href: "/exercise" },

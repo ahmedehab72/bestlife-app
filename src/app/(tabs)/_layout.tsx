@@ -1,6 +1,7 @@
 import { Tabs, useRouter } from "expo-router";
 import { useEffect } from "react";
 
+import { ChatFab } from "@/components/chat-fab";
 import { TabBar } from "@/components/tab-bar";
 import { toDateKey } from "@/lib/date";
 import { usePrefs } from "@/store/prefs";
@@ -21,11 +22,18 @@ export default function TabsLayout() {
   }, [reached, router]);
 
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
-      <Tabs.Screen name="index" options={{ title: "Home" }} />
-      <Tabs.Screen name="meal-plans" options={{ title: "Meal Plans" }} />
-      <Tabs.Screen name="exercise" options={{ title: "Exercise" }} />
+    <>
+      <Tabs
+        tabBar={(props) => <TabBar {...props} />}
+        screenOptions={{ headerShown: false }}
+      >
+        <Tabs.Screen name="index" options={{ title: "Home" }} />
+        <Tabs.Screen name="meal-plans" options={{ title: "Meal Plans" }} />
+        <Tabs.Screen name="exercise" options={{ title: "Exercise" }} />
+        <Tabs.Screen name="progress" options={{ title: "Progress" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-    </Tabs>
+      </Tabs>
+      <ChatFab />
+    </>
   );
 }

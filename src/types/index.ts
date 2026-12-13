@@ -1,0 +1,113 @@
+export type Sex = "male" | "female";
+export type GoalType = "lose" | "maintain" | "gain";
+export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very-active";
+export type FitnessLevel = "beginner" | "intermediate" | "advanced";
+
+export type User = {
+  name: string;
+  email: string;
+  sex: Sex;
+  age: number;
+  weightKg: number;
+  heightCm: number;
+  goal: GoalType;
+  activity: ActivityLevel;
+  level: FitnessLevel;
+  /** "HH:mm" */
+  wakeTime: string;
+  sleepTime: string;
+};
+
+export type Macros = { protein: number; carbs: number; fat: number };
+
+export type Goals = {
+  waterMl: number;
+  calories: number;
+  macros: Macros;
+  steps: number;
+  workoutMinutes: number;
+};
+
+/* ── Training ───────────────────────────── */
+
+export type ExerciseCategory = "yoga" | "gym" | "cardio" | "stretch" | "full-body";
+export type MuscleGroup = "legs" | "back" | "chest";
+
+export type Exercise = {
+  id: string;
+  name: string;
+  category: ExerciseCategory;
+  muscle?: MuscleGroup;
+  level: FitnessLevel;
+  durationMin: number;
+  /** Rough kcal burned for the default duration. */
+  kcal: number;
+  description: string;
+};
+
+export type WorkoutLog = {
+  id: string;
+  exerciseId: string;
+  durationMin: number;
+  kcal: number;
+  /** ISO timestamp */
+  at: string;
+};
+
+/* ── Water ──────────────────────────────── */
+
+export type DrinkType = {
+  id: string;
+  name: string;
+  /** 0–1: how much of the volume counts toward hydration. */
+  hydration: number;
+  /** mg per 100ml */
+  caffeinePer100ml: number;
+  /** Lucide icon name, resolved in the UI layer. */
+  icon: string;
+};
+
+export type Drink = {
+  id: string;
+  typeId: string;
+  amountMl: number;
+  at: string;
+};
+
+/* ── Food ───────────────────────────────── */
+
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+
+export type FoodItem = {
+  id: string;
+  name: string;
+  /** Serving description, e.g. "1 medium" or "100 g". */
+  serving: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+};
+
+export type Meal = {
+  id: string;
+  type: MealType;
+  items: { foodId: string; servings: number }[];
+  /** Totals precomputed at log time. */
+  calories: number;
+  macros: Macros;
+  at: string;
+};
+
+/* ── Daily log ──────────────────────────── */
+
+export type DailyLog = {
+  /** "YYYY-MM-DD" (local date) */
+  date: string;
+  workouts: WorkoutLog[];
+  steps: number;
+  sleepHours: number;
+  heartRate: number;
+  drinks: Drink[];
+  meals: Meal[];
+};

@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Dumbbell, Plus, Utensils } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, View, useWindowDimensions, type ScrollViewInstance } from "react-native";
@@ -177,4 +178,3 @@ function WeekArrow({ direction, onPress }: { direction: "previous" | "next"; onP
     </Pressable>
   );
 }
-import { useLocalSearchParams } from "expo-router";

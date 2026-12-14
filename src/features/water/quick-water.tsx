@@ -23,7 +23,7 @@ export function WaterNavButton() {
   const { progress } = useTodaySummary();
   const pct = Math.round((progress?.water ?? 0) * 100);
   return (
-    <View className="w-[68px] items-center">
+    <View style={{ alignSelf: "flex-start", width: 60 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Add water. ${pct}% of today's goal`}

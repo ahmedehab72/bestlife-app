@@ -20,6 +20,7 @@ export default function Chat() {
   const scroll = useRef<ScrollViewInstance>(null);
   const nextId = useRef(2);
   const [text, setText] = useState("");
+  const [inputFocused, setInputFocused] = useState(false);
   const [typing, setTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { id: 1, from: "bot", text: "Hi! Tell me how you feel or what you want to achieve, and I'll suggest what to do next." },
@@ -80,12 +81,15 @@ export default function Chat() {
         <View className="flex-row items-center gap-2 px-5 pb-2 pt-2">
           <TextInput
             value={text}
+            underlineColorAndroid="transparent"
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => setInputFocused(false)}
             onChangeText={setText}
             placeholder="Message"
             placeholderTextColor="#5c6b60"
             onSubmitEditing={() => send(text)}
             returnKeyType="send"
-            className="h-12 flex-1 rounded-full border border-line bg-surface px-5 text-base text-forest"
+            className={cn("h-12 flex-1 rounded-full border bg-surface px-5 text-base text-forest", inputFocused ? "border-forest" : "border-line")}
           />
           <Pressable
             accessibilityRole="button"

@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "uniwind";
 
+/* The field's outer border indicates focus for single- and multiline inputs. */
+:is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="tel"], input[type="url"], input[type="number"]):focus,
+textarea:focus {
+  outline: none;
+}
+
 /*
  * BestLife design tokens — the single source of truth for colors, fonts and radii.
  * Palette follows the 60-30-10 rule:

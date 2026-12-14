@@ -31,6 +31,7 @@ export function Input({ label, icon, error, trailing, className, onFocus, onBlur
       >
         {icon ? <Icon icon={icon} size={20} color={focused ? "forest" : "muted"} /> : null}
         <TextInput
+          underlineColorAndroid="transparent"
           className="flex-1 font-sans text-base text-forest"
           placeholderTextColorClassName="accent-muted/60"
           selectionColorClassName="accent-pink"

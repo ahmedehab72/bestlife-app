@@ -3,11 +3,13 @@ import { AndroidImportance } from "expo-notifications";
 import { Platform } from "react-native";
 
 import type { Reminder } from "@/store/settings";
-import type { ScheduledWorkout } from "@/store/prefs";
+import type { CalendarEntry, ScheduledWorkout } from "@/store/prefs";
 import { findExercise } from "@/lib/catalog";
 
 const supported = Platform.OS !== "web";
+export const supportsLocalReminders = supported;
 const CHANNEL = "reminders";
+let requestedExactAlarm = false;
 
 if (supported) {
   Notifications.setNotificationHandler({
@@ -44,6 +46,17 @@ export async function hasNotificationPermission(): Promise<boolean> {
   return (await Notifications.getPermissionsAsync()).granted;
 }
 
+export async function requestPlannerReminderPermission() {
+  const allowed = await requestNotificationPermission();
+  if (!allowed || Platform.OS !== "android") return { allowed, exact: allowed };
+
+  const exact = await Notifications.getExactAlarmPermissionsAsync().catch(() => ({ granted: false, canAskAgain: false }));
+  if (exact.granted || !exact.canAskAgain || requestedExactAlarm) return { allowed, exact: exact.granted };
+  requestedExactAlarm = true;
+  const result = await Notifications.requestExactAlarmPermissionsAsync().catch(() => exact);
+  return { allowed, exact: result.granted };
+}
+
 const toMinutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
@@ -77,26 +90,50 @@ export function buildSlots(reminders: Reminder[], wake: string, sleep: string): 
 }
 
 /** Replaces every scheduled notification with the current reminders. Safe to call often. */
-export async function syncReminders(
+let reminderSync = Promise.resolve();
+
+export function syncReminders(
   reminders: Reminder[],
   schedule: ScheduledWorkout[],
   wake: string,
   sleep: string,
+  calendar: CalendarEntry[],
+): Promise<void> {
+  reminderSync = reminderSync.catch(() => {}).then(() => replaceReminders(reminders, schedule, wake, sleep, calendar));
+  return reminderSync;
+}
+
+async function replaceReminders(
+  reminders: Reminder[],
+  schedule: ScheduledWorkout[],
+  wake: string,
+  sleep: string,
+  calendar: CalendarEntry[],
 ): Promise<void> {
   if (!supported) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!(await hasNotificationPermission())) return;
   await ensureChannel();
 
-  // One-off reminders for scheduled workouts (a specific date and time).
-  for (const s of schedule) {
-    if (!s.reminder) continue;
+  const events = [
+    ...schedule.map((item) => ({
+      ...item, title: findExercise(item.exerciseId)?.name ?? "Workout", kind: "workout",
+    })),
+    ...calendar,
+  ].filter((item) => item.reminder && !item.completed)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+
+  for (const s of events) {
     const [h, m] = s.time.split(":").map(Number);
     const when = new Date(`${s.date}T00:00:00`);
     when.setHours(h, m, 0, 0);
     if (when.getTime() <= Date.now()) continue;
     await Notifications.scheduleNotificationAsync({
-      content: { title: "Scheduled workout", body: `${findExercise(s.exerciseId)?.name ?? "Workout"} is up next.` },
+      content: {
+        title: s.title,
+        body: s.kind === "meal" ? "Your planned meal is due now." : s.kind === "workout" ? "Time for your workout." : "Your planned activity is due now.",
+        sound: "default",
+      },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
     });
   }

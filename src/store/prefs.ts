@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { toDateKey, uid } from "@/lib/date";
+import type { MealType } from "@/types";
 
 import { persistOptions } from "./storage";
 
@@ -14,6 +15,19 @@ export type ScheduledWorkout = {
   /** "HH:mm" */
   time: string;
   reminder: boolean;
+  completed?: boolean;
+};
+
+export type CalendarEntry = {
+  id: string;
+  kind: "meal" | "workout" | "activity";
+  title: string;
+  date: string;
+  time: string;
+  reminder: boolean;
+  completed: boolean;
+  mealType?: MealType;
+  exerciseId?: string;
 };
 
 type PrefsState = {
@@ -29,7 +43,12 @@ type PrefsState = {
 
   schedule: ScheduledWorkout[];
   addScheduled: (s: Omit<ScheduledWorkout, "id">) => void;
+  updateScheduled: (id: string, patch: Partial<Omit<ScheduledWorkout, "id">>) => void;
   removeScheduled: (id: string) => void;
+
+  calendar: CalendarEntry[];
+  saveCalendarEntry: (entry: Omit<CalendarEntry, "id"> & { id?: string }) => void;
+  removeCalendarEntry: (id: string) => void;
 
   /** Weight entries in kg, oldest first (one per day). */
   weightLog: { date: string; kg: number }[];
@@ -70,7 +89,19 @@ export const usePrefs = create<PrefsState>()(
 
       schedule: [],
       addScheduled: (item) => set((s) => ({ schedule: [...s.schedule, { ...item, id: uid() }] })),
+      updateScheduled: (id, patch) =>
+        set((s) => ({ schedule: s.schedule.map((item) => item.id === id ? { ...item, ...patch } : item) })),
       removeScheduled: (id) => set((s) => ({ schedule: s.schedule.filter((x) => x.id !== id) })),
+
+      calendar: [],
+      saveCalendarEntry: (entry) => set((s) => {
+        if (entry.id) {
+          const updated = { ...entry, id: entry.id };
+          return { calendar: s.calendar.map((item) => item.id === updated.id ? updated : item) };
+        }
+        return { calendar: [...s.calendar, { ...entry, id: uid() }] };
+      }),
+      removeCalendarEntry: (id) => set((s) => ({ calendar: s.calendar.filter((entry) => entry.id !== id) })),
 
       weightLog: [],
       logWeight: (kg) =>

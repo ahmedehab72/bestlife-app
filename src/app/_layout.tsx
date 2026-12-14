@@ -72,6 +72,7 @@ export default function RootLayout() {
           <Stack.Screen name="category/[id]" />
           <Stack.Screen name="move/[id]" />
           <Stack.Screen name="schedule" />
+          <Stack.Screen name="planner" />
           <Stack.Screen name="workout-history" />
           <Stack.Screen name="add-drink" options={{ presentation: "modal" }} />
           <Stack.Screen name="drink-log" />

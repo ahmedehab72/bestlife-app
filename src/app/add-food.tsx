@@ -20,7 +20,7 @@ export default function AddFood() {
   const params = useLocalSearchParams<{ meal?: string }>();
   const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<Tab>(isMealType(params.meal) ? "all" : "recent");
+  const [tab, setTab] = useState<Tab>(isMealType(params.meal) ? "mine" : "recent");
 
   const logs = useDailyLog((s) => s.logs);
   const mineIds = useMyFood((s) => s.foods);

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Bell, ChevronRight, Menu } from "lucide-react-native";
+import { Bell, CalendarDays, ChevronRight, Menu } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { AppDrawer, useDrawer } from "@/components/app-drawer";
@@ -62,6 +62,20 @@ export default function Home() {
         </View>
 
         <Greeting name={user?.name} streak={streak} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/planner")}
+          className="flex-row items-center gap-3 rounded-card bg-forest p-4 active:opacity-80"
+        >
+          <View className="size-11 items-center justify-center rounded-full bg-sage-soft">
+            <Icon icon={CalendarDays} size={21} />
+          </View>
+          <View className="flex-1">
+            <Text variant="h3" tone="inverse">Weekly planner</Text>
+            <Text variant="bodySm" tone="inverse" className="opacity-80">Meals, workouts and activities</Text>
+          </View>
+          <Icon icon={ChevronRight} size={20} color="surface" />
+        </Pressable>
         <DailyRings />
         <WorkoutHero />
         <ProgressCard />

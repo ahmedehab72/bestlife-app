@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowRight, Search } from "lucide-react-native";
+import { ArrowRight, CalendarDays, Search } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,7 +42,10 @@ export default function Exercise() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
       <View className="gap-4 px-5 pt-2">
-        <Text variant="h1">Full Exercise</Text>
+        <View className="flex-row items-center justify-between gap-3">
+          <Text variant="h1" className="flex-1">Full Exercise</Text>
+          <Button label="Planner" icon={CalendarDays} size="sm" variant="secondary" onPress={() => router.push("/planner")} />
+        </View>
         <Input icon={Search} placeholder="Search" value={query} onChangeText={setQuery} returnKeyType="search" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
           <Chip label="All" selected={isOn({ kind: "all" })} onPress={() => setFilter({ kind: "all" })} />

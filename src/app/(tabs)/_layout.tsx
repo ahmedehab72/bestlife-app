@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 import { ChatFab } from "@/components/chat-fab";
 import { TabBar } from "@/components/tab-bar";
+import { QuickWaterSheet } from "@/features/water/quick-water";
 import { toDateKey } from "@/lib/date";
 import { usePrefs } from "@/store/prefs";
 import { useTodaySummary } from "@/store/selectors";
@@ -34,6 +35,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
       </Tabs>
       <ChatFab />
+      <QuickWaterSheet />
     </>
   );
 }

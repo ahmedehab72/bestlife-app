@@ -13,6 +13,7 @@ import { useCatalog } from "@/store/catalog";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
+import { useMyFood } from "@/store/my-food";
 import { useProgress } from "@/store/progress";
 import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
@@ -21,7 +22,7 @@ import { useUser } from "@/store/user";
 
 SplashScreen.preventAutoHideAsync();
 
-const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings, useCatalog, useProgress];
+const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings, useCatalog, useProgress, useMyFood];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
@@ -79,6 +80,8 @@ export default function RootLayout() {
           <Stack.Screen name="my-cups" />
           <Stack.Screen name="goal-reached" options={{ presentation: "transparentModal", animation: "fade" }} />
           <Stack.Screen name="add-food" options={{ presentation: "modal" }} />
+          <Stack.Screen name="create-food" options={{ presentation: "modal" }} />
+          <Stack.Screen name="create-meal" />
           <Stack.Screen name="food/[id]" />
           <Stack.Screen name="meal/[id]" />
           <Stack.Screen name="chat" />

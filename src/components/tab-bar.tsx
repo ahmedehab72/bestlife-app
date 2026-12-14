@@ -1,11 +1,12 @@
 import type { Tabs } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
 import { Dumbbell, House, TrendingUp, User, Utensils } from "lucide-react-native";
-import type { ComponentProps } from "react";
+import { Fragment, type ComponentProps } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, Text } from "@/components/ui";
+import { WaterNavButton } from "@/features/water/quick-water";
 import { haptics } from "@/lib/haptics";
 
 const TABS: Record<string, { label: string; icon: LucideIcon }> = {
@@ -43,8 +44,10 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           };
 
           return (
+            <Fragment key={route.key}>
+              {/* The water button sits in the middle of the bar, between Meal Plans and Exercise. */}
+              {index === 2 ? <WaterNavButton /> : null}
             <Pressable
-              key={route.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={tab.label}
@@ -56,6 +59,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 {tab.label}
               </Text>
             </Pressable>
+            </Fragment>
           );
         })}
       </View>

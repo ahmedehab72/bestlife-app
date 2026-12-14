@@ -1,18 +1,24 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
 import { DRINK_TYPES } from "@/data/drinks";
+import { useMyFood } from "@/store/my-food";
 import type { DrinkType, Exercise, FoodItem, Move } from "@/types";
 
 /** Current exercise list (server catalogue, or the bundled one offline). */
 export const useExercises = (): Exercise[] => useCatalog((s) => s.exercises);
 
 /** Current food list (server database, or the bundled one offline). */
-export const useFoods = (): FoodItem[] => useCatalog((s) => s.foods);
+export const useFoods = (): FoodItem[] => {
+  const shared = useCatalog((s) => s.foods);
+  const mine = useMyFood((s) => s.foods);
+  return useMemo(() => [...mine, ...shared], [mine, shared]);
+};
 
 /** Food by id, for code that isn't reactive (totals, labels). */
-export const getFood = (id: string): FoodItem | undefined => useCatalog.getState().foods.find((f) => f.id === id);
+export const getFood = (id: string): FoodItem | undefined =>
+  useCatalog.getState().foods.find((f) => f.id === id) ?? useMyFood.getState().foods.find((f) => f.id === id);
 
 /** Current meal plans (server catalogue, or the bundled ones offline). */
 export const useMealPlans = (): MealPlan[] => useCatalog((s) => s.mealPlans);

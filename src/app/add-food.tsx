@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Heart, Search, UtensilsCrossed } from "lucide-react-native";
+import { Heart, Pencil, Plus, Search, UtensilsCrossed } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -8,10 +8,11 @@ import { getFood, useFoods } from "@/lib/catalog";
 import { defaultMealType, isMealType, MEAL_TYPES } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
 import { useDailyLog } from "@/store/daily-log";
+import { useMyFood } from "@/store/my-food";
 import { usePrefs } from "@/store/prefs";
 import type { FoodItem, MealType } from "@/types";
 
-type Tab = "recent" | "favorites" | "all";
+type Tab = "recent" | "mine" | "favorites" | "all";
 
 export default function AddFood() {
   const FOODS = useFoods();
@@ -22,6 +23,8 @@ export default function AddFood() {
   const [tab, setTab] = useState<Tab>("recent");
 
   const logs = useDailyLog((s) => s.logs);
+  const mineIds = useMyFood((s) => s.foods);
+  const isMine = (id: string) => mineIds.some((f) => f.id === id);
   const favorites = usePrefs((s) => s.favoriteFoods);
   const toggleFavorite = usePrefs((s) => s.toggleFavorite);
 
@@ -37,14 +40,17 @@ export default function AddFood() {
     ? FOODS.filter((f) => f.name.toLowerCase().includes(q))
     : tab === "recent"
       ? recent
-      : tab === "favorites"
-        ? favorites.map(getFood).filter((f): f is FoodItem => !!f)
-        : FOODS;
+      : tab === "mine"
+        ? mineIds
+        : tab === "favorites"
+          ? favorites.map(getFood).filter((f): f is FoodItem => !!f)
+          : FOODS;
 
   return (
     <Screen className="gap-4">
       <Header title="Add food" hideBack right={<Button label="Close" variant="ghost" size="sm" onPress={() => router.back()} />} />
       <Input icon={Search} placeholder="Search foods" value={query} onChangeText={setQuery} returnKeyType="search" />
+      <Button label="Create your own food" icon={Plus} variant="secondary" size="md" block onPress={() => router.push("/create-food")} />
       <View className="flex-row flex-wrap gap-2">
         {MEAL_TYPES.map((m) => (
           <Chip key={m.id} label={m.label} selected={meal === m.id} onPress={() => setMeal(m.id)} />
@@ -54,6 +60,7 @@ export default function AddFood() {
         <SegmentedControl
           options={[
             { value: "recent", label: "Recent" },
+            { value: "mine", label: "My foods" },
             { value: "favorites", label: "Favorites" },
             { value: "all", label: "All" },
           ]}
@@ -65,8 +72,8 @@ export default function AddFood() {
       {list.length === 0 ? (
         <EmptyState
           icon={q ? Search : tab === "favorites" ? Heart : UtensilsCrossed}
-          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : "Nothing here yet"}
-          description={tab === "favorites" && !q ? "Tap the heart on a food to save it." : undefined}
+          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : tab === "mine" ? "No foods of your own yet" : "Nothing here yet"}
+          description={q ? "Tap \"Create your own food\" to add it." : tab === "favorites" ? "Tap the heart on a food to save it." : tab === "mine" ? "Foods you create show up here." : undefined}
           className="py-6"
         />
       ) : (
@@ -78,11 +85,25 @@ export default function AddFood() {
                 onPress={() => router.push({ pathname: "/food/[id]", params: { id: f.id, meal } })}
                 className="flex-1 gap-0.5 p-4 active:opacity-70"
               >
-                <Text variant="label">{f.name}</Text>
+                <Text variant="label">
+                  {f.name}
+                  {isMine(f.id) ? "  · mine" : ""}
+                </Text>
                 <Text variant="bodySm" tone="muted">
                   {f.serving} · {f.calories} kcal
                 </Text>
               </Pressable>
+              {isMine(f.id) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Edit food"
+                  hitSlop={8}
+                  onPress={() => router.push({ pathname: "/create-food", params: { id: f.id } })}
+                  className="size-10 items-center justify-center"
+                >
+                  <Icon icon={Pencil} size={18} color="muted" />
+                </Pressable>
+              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={favorites.includes(f.id) ? "Remove from favorites" : "Add to favorites"}

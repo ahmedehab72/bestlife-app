@@ -6,7 +6,7 @@ import { ScrollView, View } from "react-native";
 import { drinkIcon } from "@/components/drink-icons";
 import { SwipeRow } from "@/components/swipe-row";
 import { Card, Chip, EmptyState, Header, ListRow, Screen, Text } from "@/components/ui";
-import { getDrinkType } from "@/data/drinks";
+import { getDrinkType } from "@/lib/catalog";
 import { timeLabel } from "@/features/water/water-home";
 import { cn } from "@/lib/cn";
 import { useDailyLog } from "@/store/daily-log";

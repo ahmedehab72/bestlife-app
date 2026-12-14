@@ -5,7 +5,8 @@ import { View } from "react-native";
 import { drinkIcon } from "@/components/drink-icons";
 import { SwipeRow } from "@/components/swipe-row";
 import { Button, Card, ListRow, ProgressBar, QuickAddTile, Text, useToast } from "@/components/ui";
-import { CAFFEINE_LIMIT_MG, getDrinkType } from "@/data/drinks";
+import { CAFFEINE_LIMIT_MG } from "@/data/drinks";
+import { getDrinkType } from "@/lib/catalog";
 import { toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
 import { usePrefs } from "@/store/prefs";
@@ -13,6 +14,7 @@ import { useUnits } from "@/store/settings";
 import { useTodaySummary } from "@/store/selectors";
 
 import { WaterGlass } from "./water-glass";
+import { WeekCard } from "./week-card";
 
 export const timeLabel = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -76,6 +78,8 @@ export function WaterHome() {
           <Button label="Drink log" variant="secondary" size="md" className="flex-1" onPress={() => router.push("/drink-log")} />
         </View>
       </View>
+
+      <WeekCard />
 
       {totals.caffeineMg > 0 ? (
         <Card className="gap-2">

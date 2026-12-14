@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
-import type { Exercise, FoodItem, Move, PlanMove } from "@/types";
+import type { DrinkType, Exercise, FoodItem, Move, PlanMove } from "@/types";
 
 type Row = {
   id: string; name: string; category: Exercise["category"]; muscle: Exercise["muscle"] | null; level: Exercise["level"];
@@ -16,7 +16,7 @@ type MoveRow = {
 
 /** Replaces the local exercise and meal-plan lists with the one managed in the admin dashboard (keeps the old list if offline/empty). */
 export async function syncCatalog() {
-  await Promise.all([syncExercises(), syncMoves(), syncMealPlans(), syncFoods()]);
+  await Promise.all([syncExercises(), syncMoves(), syncDrinkTypes(), syncMealPlans(), syncFoods()]);
 }
 
 async function syncFoods() {
@@ -102,6 +102,37 @@ async function syncMoves() {
       tips: r.tips ?? "",
       ...(r.gif_url ? { gifUrl: r.gif_url } : {}),
       frames: r.frames ?? [],
+    })),
+  );
+}
+
+type DrinkRow = {
+  id: string; name: string; category: DrinkType["category"]; hydration: number; caffeine_per_100ml: number; kcal_per_100ml: number;
+  sugar_g_per_100ml: number; icon: string; image: string | null; description: string; benefits: string[]; tip: string;
+};
+
+async function syncDrinkTypes() {
+  const { data, error } = await supabase
+    .from("drink_types")
+    .select("id, name, category, hydration, caffeine_per_100ml, kcal_per_100ml, sugar_g_per_100ml, icon, image, description, benefits, tip")
+    .eq("active", true)
+    .order("sort", { ascending: true })
+    .order("name", { ascending: true });
+  if (error || !data || data.length === 0) return;
+  useCatalog.getState().setDrinkTypes(
+    (data as DrinkRow[]).map((r) => ({
+      id: r.id,
+      name: r.name,
+      category: r.category,
+      hydration: Number(r.hydration),
+      caffeinePer100ml: Number(r.caffeine_per_100ml),
+      kcalPer100ml: Number(r.kcal_per_100ml),
+      sugarPer100ml: Number(r.sugar_g_per_100ml),
+      icon: r.icon,
+      ...(r.image ? { image: r.image } : {}),
+      description: r.description ?? "",
+      benefits: r.benefits ?? [],
+      tip: r.tip ?? "",
     })),
   );
 }

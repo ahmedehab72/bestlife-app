@@ -111,6 +111,15 @@ export type DrinkType = {
   caffeinePer100ml: number;
   /** Lucide icon name, resolved in the UI layer. */
   icon: string;
+  category?: "water" | "hot" | "cold" | "dairy" | "juice" | "energy" | "other";
+  /** Per 100 ml. */
+  kcalPer100ml?: number;
+  sugarPer100ml?: number;
+  /** https image (from the admin dashboard). */
+  image?: string;
+  description?: string;
+  benefits?: string[];
+  tip?: string;
 };
 
 export type Drink = {

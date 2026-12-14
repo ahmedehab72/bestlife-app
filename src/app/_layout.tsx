@@ -75,6 +75,7 @@ export default function RootLayout() {
           <Stack.Screen name="add-drink" options={{ presentation: "modal" }} />
           <Stack.Screen name="drink-log" />
           <Stack.Screen name="drink/[id]" />
+          <Stack.Screen name="drink-type/[id]" />
           <Stack.Screen name="my-cups" />
           <Stack.Screen name="goal-reached" options={{ presentation: "transparentModal", animation: "fade" }} />
           <Stack.Screen name="add-food" options={{ presentation: "modal" }} />

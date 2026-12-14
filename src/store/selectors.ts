@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { getDrinkType } from "@/data/drinks";
+import { getDrinkType } from "@/lib/catalog";
 import { emptyDay } from "@/data/history";
 import { addDays, toDateKey } from "@/lib/date";
 import { adjustedWaterGoal } from "@/lib/goals";

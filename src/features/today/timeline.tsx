@@ -4,8 +4,7 @@ import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { EmptyState, ListRow, Text } from "@/components/ui";
-import { getDrinkType } from "@/data/drinks";
-import { useExerciseLookup } from "@/lib/catalog";
+import { getDrinkType, useExerciseLookup } from "@/lib/catalog";
 import { useDayLog } from "@/store/selectors";
 
 type Entry = {

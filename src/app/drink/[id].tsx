@@ -4,7 +4,8 @@ import { Pressable, View } from "react-native";
 
 import { drinkIcon } from "@/components/drink-icons";
 import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
-import { DRINK_FACTS, getDrinkType } from "@/data/drinks";
+import { DRINK_FACTS } from "@/data/drinks";
+import { getDrinkType } from "@/lib/catalog";
 import { useDailyLog } from "@/store/daily-log";
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -36,7 +37,12 @@ export default function DrinkDetail() {
 
   const { drink, date } = found;
   const type = getDrinkType(drink.typeId);
-  const facts = DRINK_FACTS[drink.typeId];
+  const fallback = DRINK_FACTS[drink.typeId];
+  const facts = {
+    kcal: type?.kcalPer100ml ?? fallback?.kcal ?? 0,
+    sugarG: type?.sugarPer100ml ?? fallback?.sugarG ?? 0,
+    tip: type?.tip || fallback?.tip || "",
+  };
   const per100 = drink.amountMl / 100;
   const { updateDrink, removeDrink } = useDailyLog.getState();
 
@@ -77,10 +83,10 @@ export default function DrinkDetail() {
       <Card className="mb-4">
         <Fact label="Counts as hydration" value={`${Math.round(drink.amountMl * (type?.hydration ?? 1))} ml (${Math.round((type?.hydration ?? 1) * 100)}%)`} />
         <Fact label="Caffeine" value={`${Math.round(per100 * (type?.caffeinePer100ml ?? 0))} mg`} />
-        <Fact label="Calories" value={`${Math.round(per100 * (facts?.kcal ?? 0))} kcal`} />
-        <Fact label="Sugar" value={`${Math.round(per100 * (facts?.sugarG ?? 0))} g`} />
+        <Fact label="Calories" value={`${Math.round(per100 * facts.kcal)} kcal`} />
+        <Fact label="Sugar" value={`${Math.round(per100 * facts.sugarG)} g`} />
       </Card>
-      {facts ? (
+      {facts.tip ? (
         <Card tone="water">
           <Text variant="label">Tip</Text>
           <Text variant="bodySm" className="mt-1">

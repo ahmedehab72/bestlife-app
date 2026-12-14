@@ -2,7 +2,8 @@ import { useCallback } from "react";
 
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
-import type { Exercise, FoodItem, Move } from "@/types";
+import { DRINK_TYPES } from "@/data/drinks";
+import type { DrinkType, Exercise, FoodItem, Move } from "@/types";
 
 /** Current exercise list (server catalogue, or the bundled one offline). */
 export const useExercises = (): Exercise[] => useCatalog((s) => s.exercises);
@@ -33,3 +34,16 @@ export const useMove = (id: string | undefined): Move | undefined => useCatalog(
 
 /** Non-reactive move lookup (routine building). */
 export const findMove = (id: string): Move | undefined => useCatalog.getState().moves.find((m) => m.id === id);
+
+/** Current drink catalogue (server, or the bundled list offline). */
+export const useDrinkTypes = (): DrinkType[] => useCatalog((s) => s.drinkTypes);
+
+/** Drink by id for code that isn't reactive. Falls back to the bundled list so old logs always resolve. */
+export const getDrinkType = (id: string): DrinkType | undefined =>
+  useCatalog.getState().drinkTypes.find((d) => d.id === id) ?? DRINK_TYPES.find((d) => d.id === id);
+
+/** `getDrinkType` that re-renders the component when the catalogue changes. */
+export function useDrinkLookup() {
+  const list = useCatalog((s) => s.drinkTypes);
+  return useCallback((id: string) => list.find((d) => d.id === id) ?? DRINK_TYPES.find((d) => d.id === id), [list]);
+}

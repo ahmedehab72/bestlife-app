@@ -1,16 +1,20 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Info, Search } from "lucide-react-native";
+import { useMemo, useState } from "react";
+import { Pressable, ScrollView, View } from "react-native";
 
 import { drinkIcon } from "@/components/drink-icons";
 import { Button, Chip, Header, Icon, Input, Screen, Text, useToast } from "@/components/ui";
-import { DRINK_PRESETS_ML, DRINK_TYPES, getDrinkType } from "@/data/drinks";
+import { DRINK_PRESETS_ML } from "@/data/drinks";
+import { useDrinkTypes, getDrinkType } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { haptics } from "@/lib/haptics";
 import { toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
 import { usePrefs } from "@/store/prefs";
 import { useUnits } from "@/store/settings";
+
+const CATEGORY_LABEL = { water: "Water", hot: "Hot", cold: "Cold", dairy: "Dairy", juice: "Juice", energy: "Energy", other: "Other" } as const;
 
 const TIME_OFFSETS = [
   { label: "Now", min: 0 },
@@ -25,11 +29,18 @@ export default function AddDrink() {
   const cups = usePrefs((s) => s.cups);
   const { vol } = useUnits();
 
-  const [typeId, setTypeId] = useState("water");
+  const params = useLocalSearchParams<{ type?: string }>();
+  const drinkTypes = useDrinkTypes();
+  const [typeId, setTypeId] = useState(params.type ?? "water");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
   const [amount, setAmount] = useState(250);
   const [custom, setCustom] = useState("");
   const [offset, setOffset] = useState(0);
 
+  const categories = useMemo(() => [...new Set(drinkTypes.map((t) => t.category).filter((c): c is NonNullable<typeof c> => !!c))], [drinkTypes]);
+  const q = query.trim().toLowerCase();
+  const visible = drinkTypes.filter((t) => (!category || t.category === category) && (!q || t.name.toLowerCase().includes(q)));
   const presets = Array.from(new Set([...DRINK_PRESETS_ML, ...cups.map((c) => c.ml)])).sort((a, b) => a - b);
   const type = getDrinkType(typeId);
   const effective = Math.round(amount * (type?.hydration ?? 1));
@@ -61,8 +72,17 @@ export default function AddDrink() {
 
       <View className="gap-3">
         <Text variant="h3">What are you drinking?</Text>
+        <Input icon={Search} placeholder="Search drinks" value={query} onChangeText={setQuery} returnKeyType="search" />
+        {categories.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+            <Chip label="All" selected={category === null} onPress={() => setCategory(null)} />
+            {categories.map((c) => (
+              <Chip key={c} label={CATEGORY_LABEL[c]} selected={category === c} onPress={() => setCategory(c)} />
+            ))}
+          </ScrollView>
+        ) : null}
         <View className="flex-row flex-wrap gap-3">
-          {DRINK_TYPES.map((t) => (
+          {visible.map((t) => (
             <Pressable
               key={t.id}
               accessibilityRole="button"
@@ -82,6 +102,15 @@ export default function AddDrink() {
               <Text variant="bodySm" numberOfLines={1}>
                 {t.name}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`About ${t.name}`}
+                hitSlop={8}
+                onPress={() => router.push({ pathname: "/drink-type/[id]", params: { id: t.id } })}
+                className="absolute right-1 top-1"
+              >
+                <Icon icon={Info} size={14} color="muted" />
+              </Pressable>
             </Pressable>
           ))}
         </View>

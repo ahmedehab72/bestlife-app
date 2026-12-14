@@ -11,8 +11,6 @@ export const DRINK_TYPES: DrinkType[] = [
   { id: "energy", name: "Energy Drink", hydration: 0.7, caffeinePer100ml: 32, icon: "Zap" },
 ];
 
-export const getDrinkType = (id: string) => DRINK_TYPES.find((d) => d.id === id);
-
 /** Quick-add amounts in ml. */
 export const DRINK_PRESETS_ML = [150, 250, 330, 500];
 

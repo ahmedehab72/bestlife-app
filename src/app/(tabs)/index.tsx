@@ -8,7 +8,7 @@ import { Icon, Text } from "@/components/ui";
 import { DailyRings } from "@/features/today/daily-rings";
 import { Greeting } from "@/features/today/greeting";
 import { NextReminder } from "@/features/today/next-reminder";
-import { QuickAdd } from "@/features/today/quick-add";
+import { ProgressCard } from "@/features/progress/progress-card";
 import { Timeline } from "@/features/today/timeline";
 import { WorkoutHero } from "@/features/today/workout-hero";
 import { useStreak } from "@/store/selectors";
@@ -67,8 +67,8 @@ export default function Home() {
 
         <Greeting name={user?.name} streak={streak} />
         <DailyRings />
-        <QuickAdd />
         <WorkoutHero />
+        <ProgressCard />
         <NextReminder />
         <Timeline limit={5} />
 
@@ -88,8 +88,8 @@ export default function Home() {
                 accessibilityLabel={c.label}
                 onPress={() =>
                   router.push({
-                    pathname: "/exercise",
-                    params: { category: c.id },
+                    pathname: "/category/[id]",
+                    params: { id: c.id },
                   })
                 }
                 className="items-center gap-2 active:opacity-70"

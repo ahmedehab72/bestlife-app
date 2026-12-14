@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
-import type { Exercise, FoodItem } from "@/types";
+import type { Exercise, FoodItem, Move } from "@/types";
 
 /** Current exercise list (server catalogue, or the bundled one offline). */
 export const useExercises = (): Exercise[] => useCatalog((s) => s.exercises);
@@ -24,3 +24,12 @@ export function useExerciseLookup() {
 
 /** Non-reactive lookup for code outside components (e.g. notification text). */
 export const findExercise = (id: string): Exercise | undefined => useCatalog.getState().exercises.find((e) => e.id === id);
+
+/** The exercise library (server catalogue; empty offline until first sync). */
+export const useMoves = (): Move[] => useCatalog((s) => s.moves);
+
+/** One library move by id (re-renders when the library changes). */
+export const useMove = (id: string | undefined): Move | undefined => useCatalog((s) => s.moves.find((m) => m.id === id));
+
+/** Non-reactive move lookup (routine building). */
+export const findMove = (id: string): Move | undefined => useCatalog.getState().moves.find((m) => m.id === id);

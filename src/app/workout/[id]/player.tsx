@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Photo } from "@/components/photo";
 import { Button, Icon, ProgressRing, Text } from "@/components/ui";
 import { exerciseImage } from "@/data/exercises";
-import { useExerciseLookup } from "@/lib/catalog";
+import { MoveMedia } from "@/features/moves/move-media";
+import { useExerciseLookup, useMoves } from "@/lib/catalog";
 import { getRoutine } from "@/data/routines";
 import { useWorkoutClock } from "@/features/train/use-workout-clock";
 import { haptics } from "@/lib/haptics";
@@ -22,8 +23,9 @@ export default function WorkoutPlayer() {
   const router = useRouter();
   const getExercise = useExerciseLookup();
   const exercise = getExercise(id);
+  const library = useMoves();
 
-  const routine = useMemo(() => (exercise ? getRoutine(exercise) : []), [exercise]);
+  const routine = useMemo(() => (exercise ? getRoutine(exercise, library) : []), [exercise, library]);
   const ends = useMemo(
     () => routine.reduce<number[]>((acc, m) => [...acc, (acc[acc.length - 1] ?? 0) + m.seconds * 1000], []),
     [routine],
@@ -64,6 +66,10 @@ export default function WorkoutPlayer() {
   const works = routine.filter((m) => m.kind === "work");
   const workNumber = routine.slice(0, index + 1).filter((m) => m.kind === "work").length;
   const upNext = routine.slice(index + 1).find((m) => m.kind === "work");
+  // While resting, show the move that comes next so you can get ready for it.
+  const shown = move.kind === "rest" ? upNext : move;
+  const libMove = library.find((x) => x.id === shown?.moveId);
+  const upNextMove = library.find((x) => x.id === upNext?.moveId);
 
   const stop = () => {
     pause();
@@ -81,7 +87,11 @@ export default function WorkoutPlayer() {
   return (
     <View className="flex-1 bg-background">
       <View>
-        <Photo name="hero-player" className="h-[260px] w-full rounded-b-[36px] bg-line" />
+        {libMove ? (
+          <MoveMedia move={libMove} className="h-[260px] w-full rounded-b-[36px]" />
+        ) : (
+          <Photo name="hero-player" className="h-[260px] w-full rounded-b-[36px] bg-line" />
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Back"
@@ -139,7 +149,7 @@ export default function WorkoutPlayer() {
           <View className="w-full gap-2">
             <Text variant="label">Up Next</Text>
             <View className="flex-row items-center gap-3 rounded-card border border-line bg-surface p-3">
-              <Photo name={exerciseImage(exercise)} className="size-14 rounded-2xl bg-line" />
+              {upNextMove ? <MoveMedia move={upNextMove} className="size-14 rounded-2xl" /> : <Photo name={exerciseImage(exercise)} className="size-14 rounded-2xl bg-line" />}
               <View className="flex-1 gap-0.5">
                 <Text variant="label" numberOfLines={1}>
                   {upNext.name}

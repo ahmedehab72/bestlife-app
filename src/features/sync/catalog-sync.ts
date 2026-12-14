@@ -1,16 +1,22 @@
 import { supabase } from "@/lib/supabase";
 import { useCatalog } from "@/store/catalog";
 import type { MealPlan } from "@/data/meal-plans";
-import type { Exercise, FoodItem } from "@/types";
+import type { Exercise, FoodItem, Move, PlanMove } from "@/types";
 
 type Row = {
   id: string; name: string; category: Exercise["category"]; muscle: Exercise["muscle"] | null; level: Exercise["level"];
   duration_min: number; kcal: number; description: string; image: string | null;
+  moves: { move_id: string; seconds: number; rest: number }[] | null;
+};
+
+type MoveRow = {
+  id: string; name: string; category: Move["category"]; muscle: Move["muscle"] | null; level: Move["level"]; equipment: string;
+  primary_muscles: string[]; secondary_muscles: string[]; instructions: string[]; tips: string; gif_url: string | null; frames: string[];
 };
 
 /** Replaces the local exercise and meal-plan lists with the one managed in the admin dashboard (keeps the old list if offline/empty). */
 export async function syncCatalog() {
-  await Promise.all([syncExercises(), syncMealPlans(), syncFoods()]);
+  await Promise.all([syncExercises(), syncMoves(), syncMealPlans(), syncFoods()]);
 }
 
 async function syncFoods() {
@@ -52,7 +58,7 @@ async function syncMealPlans() {
 async function syncExercises() {
   const { data, error } = await supabase
     .from("exercises")
-    .select("id, name, category, muscle, level, duration_min, kcal, description, image")
+    .select("id, name, category, muscle, level, duration_min, kcal, description, image, moves")
     .eq("active", true)
     .order("sort", { ascending: true })
     .order("name", { ascending: true });
@@ -68,6 +74,34 @@ async function syncExercises() {
       kcal: r.kcal,
       description: r.description,
       ...(r.image ? { image: r.image } : {}),
+      ...(r.moves?.length ? { moves: r.moves.map((m): PlanMove => ({ moveId: m.move_id, seconds: m.seconds, rest: m.rest })) } : {}),
+    })),
+  );
+}
+
+async function syncMoves() {
+  const { data, error } = await supabase
+    .from("moves")
+    .select("id, name, category, muscle, level, equipment, primary_muscles, secondary_muscles, instructions, tips, gif_url, frames")
+    .eq("active", true)
+    .order("sort", { ascending: true })
+    .order("name", { ascending: true })
+    .limit(2000);
+  if (error || !data || data.length === 0) return;
+  useCatalog.getState().setMoves(
+    (data as MoveRow[]).map((r) => ({
+      id: r.id,
+      name: r.name,
+      category: r.category,
+      ...(r.muscle ? { muscle: r.muscle } : {}),
+      level: r.level,
+      equipment: r.equipment,
+      primaryMuscles: r.primary_muscles ?? [],
+      secondaryMuscles: r.secondary_muscles ?? [],
+      instructions: r.instructions ?? [],
+      tips: r.tips ?? "",
+      ...(r.gif_url ? { gifUrl: r.gif_url } : {}),
+      frames: r.frames ?? [],
     })),
   );
 }

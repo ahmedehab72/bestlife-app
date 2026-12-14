@@ -4,7 +4,7 @@ import { persist } from "zustand/middleware";
 import { EXERCISES } from "@/data/exercises";
 import { FOODS } from "@/data/foods";
 import { MEAL_PLANS, type MealPlan } from "@/data/meal-plans";
-import type { Exercise, FoodItem } from "@/types";
+import type { Exercise, FoodItem, Move } from "@/types";
 
 import { persistOptions } from "./storage";
 
@@ -12,6 +12,9 @@ type CatalogState = {
   /** Exercise list. Starts as the bundled list; replaced by the server's catalogue when available. */
   exercises: Exercise[];
   setExercises: (list: Exercise[]) => void;
+  /** Exercise library (single moves with GIFs). Empty until the server's arrives. */
+  moves: Move[];
+  setMoves: (list: Move[]) => void;
   /** Food database (bundled list until the server's arrives). */
   foods: FoodItem[];
   setFoods: (list: FoodItem[]) => void;
@@ -25,6 +28,8 @@ export const useCatalog = create<CatalogState>()(
     (set) => ({
       exercises: EXERCISES,
       setExercises: (exercises) => set({ exercises }),
+      moves: [],
+      setMoves: (moves) => set({ moves }),
       foods: FOODS,
       setFoods: (foods) => set({ foods }),
       mealPlans: MEAL_PLANS,

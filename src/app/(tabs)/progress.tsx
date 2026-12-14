@@ -77,9 +77,9 @@ export default function Progress() {
           <ListRow
             icon={Scale}
             iconTone="sage"
-            title="Weight"
-            subtitle="Current → target"
-            onPress={() => router.push("/weight")}
+            title="Photos & weight"
+            subtitle="Check-ins, photos and your change"
+            onPress={() => router.push("/journey")}
           />
           <ListRow
             icon={Award}

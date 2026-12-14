@@ -30,6 +30,13 @@
       "expo-router",
       "expo-notifications",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "BestLife uses your photos for your progress check-ins.",
+          "cameraPermission": "BestLife uses the camera to take your progress photos."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F4EEDC",

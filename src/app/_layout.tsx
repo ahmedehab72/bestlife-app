@@ -13,6 +13,7 @@ import { useCatalog } from "@/store/catalog";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
+import { useProgress } from "@/store/progress";
 import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
 import { useStoresHydrated } from "@/store/storage";
@@ -20,7 +21,7 @@ import { useUser } from "@/store/user";
 
 SplashScreen.preventAutoHideAsync();
 
-const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings, useCatalog];
+const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings, useCatalog, useProgress];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
@@ -68,6 +69,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="workout/[id]" options={{ animation: "slide_from_bottom" }} />
           <Stack.Screen name="category/[id]" />
+          <Stack.Screen name="move/[id]" />
           <Stack.Screen name="schedule" />
           <Stack.Screen name="workout-history" />
           <Stack.Screen name="add-drink" options={{ presentation: "modal" }} />
@@ -83,7 +85,8 @@ export default function RootLayout() {
           <Stack.Screen name="dashboard" />
           <Stack.Screen name="water" />
           <Stack.Screen name="stats/[kind]" />
-          <Stack.Screen name="weight" />
+          <Stack.Screen name="journey" />
+          <Stack.Screen name="add-checkin" options={{ presentation: "modal" }} />
           <Stack.Screen name="streak" />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="edit-profile" />

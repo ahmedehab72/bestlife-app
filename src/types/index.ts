@@ -38,7 +38,7 @@ export type Goals = {
 /* ── Training ───────────────────────────── */
 
 export type ExerciseCategory = "yoga" | "gym" | "cardio" | "stretch" | "full-body";
-export type MuscleGroup = "legs" | "back" | "chest";
+export type MuscleGroup = "legs" | "back" | "chest" | "shoulders" | "arms" | "core";
 
 export type Exercise = {
   id: string;
@@ -52,6 +52,43 @@ export type Exercise = {
   description: string;
   /** Key into `data/images.ts`. Falls back to the category photo. */
   image?: string;
+  /** The ordered moves of this plan (from the server). Empty = a generated routine. */
+  moves?: PlanMove[];
+};
+
+/** One step of a workout plan: which move, how long, and the rest after it. */
+export type PlanMove = { moveId: string; seconds: number; rest: number };
+
+/** A single exercise from the library, with its GIF and what it targets. */
+export type Move = {
+  id: string;
+  name: string;
+  category: ExerciseCategory;
+  muscle?: MuscleGroup;
+  level: FitnessLevel;
+  equipment: string;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+  instructions: string[];
+  tips: string;
+  /** Animated GIF (admin upload). When absent, `frames` are flipped to look animated. */
+  gifUrl?: string;
+  frames: string[];
+};
+
+/** A progress check-in: weight and/or a photo, with a note. */
+export type Checkin = {
+  id: string;
+  /** "YYYY-MM-DD" */
+  date: string;
+  kg?: number;
+  /** Local file URI (this device). */
+  photoUri?: string;
+  /** Path in the private `progress` bucket once uploaded. */
+  photoPath?: string;
+  note: string;
+  /** True once the server has this check-in (and its photo). */
+  synced?: boolean;
 };
 
 export type WorkoutLog = {

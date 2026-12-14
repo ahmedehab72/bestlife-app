@@ -18,3 +18,19 @@ export function uid(): string {
     return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
   });
 }
+
+/** "12 Dec" or "12 Dec 2025" (year only when it isn't this year). */
+export function formatShortDate(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const label = date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return y === new Date().getFullYear() ? label : `${label} ${y}`;
+}
+
+/** Whole days from `key` to today (0 = today). */
+export function daysSince(key: string): number {
+  const [y, m, d] = key.split("-").map(Number);
+  const start = new Date(y, m - 1, d).getTime();
+  const today = new Date();
+  return Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() - start) / 86400000);
+}

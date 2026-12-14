@@ -13,6 +13,8 @@ import { syncCatalog } from "../sync/catalog-sync";
 import { pullAndMergeLogs, startLogUploadSync } from "../sync/log-sync";
 import { syncState } from "../sync/sync-state";
 
+import { pullCheckins, startCheckinSync } from "../progress/checkin-sync";
+import { useProgress } from "@/store/progress";
 import { useAccount } from "./account";
 import { fetchGoals, fetchProfile, pullSettings, pushGoals, pushProfile, pushSettings, touchLastSeen } from "./profile-sync";
 
@@ -26,6 +28,7 @@ function resetLocalData() {
   useDailyLog.setState({ ...useDailyLog.getInitialState(), logs: {} }, true);
   usePrefs.setState(usePrefs.getInitialState(), true);
   useSettings.setState(useSettings.getInitialState(), true);
+  useProgress.setState(useProgress.getInitialState(), true);
 }
 
 async function handleSignedIn(session: Session) {
@@ -66,7 +69,10 @@ async function handleSignedIn(session: Session) {
       }
       void touchLastSeen(uid);
       void syncCatalog();
-      if (useSession.getState().onboardingDone || remote.onboardingDone) void pullAndMergeLogs(uid).catch(() => {});
+      if (useSession.getState().onboardingDone || remote.onboardingDone) {
+        void pullAndMergeLogs(uid).catch(() => {});
+        void pullCheckins();
+      }
     } catch {
       // Offline: keep what's on the device. A new account with no local data just goes to onboarding.
       useAccount.getState().set({ name: metaName, email });
@@ -154,4 +160,5 @@ export async function initAuth() {
 
   startUploadSync();
   startLogUploadSync();
+  startCheckinSync();
 }

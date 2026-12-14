@@ -12,6 +12,9 @@ export const MUSCLE_GROUPS: { id: MuscleGroup; label: string }[] = [
   { id: "legs", label: "Legs" },
   { id: "back", label: "Back" },
   { id: "chest", label: "Chest" },
+  { id: "shoulders", label: "Shoulders" },
+  { id: "arms", label: "Arms" },
+  { id: "core", label: "Core" },
 ];
 
 export const EXERCISES: Exercise[] = [

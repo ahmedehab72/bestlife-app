@@ -27,6 +27,8 @@ export type CalendarEntry = {
   reminder: boolean;
   completed: boolean;
   mealType?: MealType;
+  savedMealId?: string;
+  foodId?: string;
   exerciseId?: string;
 };
 

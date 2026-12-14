@@ -4,7 +4,8 @@ import { Animated, Platform, Pressable, ScrollView, View, useWindowDimensions, t
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Header, Icon, Text } from "@/components/ui";
-import { CalendarEditor, type PlannerEntry } from "@/features/planner/calendar-editor";
+import { CalendarEditor } from "@/features/planner/calendar-editor";
+import { plannerEntries, type PlannerEntry } from "@/features/planner/entries";
 import { useExerciseLookup } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { addDays, formatShortDate, toDateKey } from "@/lib/date";
@@ -26,33 +27,27 @@ function weekStart(date: Date) {
 type Selection = { date: string; time: string; entry?: PlannerEntry };
 
 export default function Planner() {
-  const [week, setWeek] = useState(() => weekStart(new Date()));
-  const [selection, setSelection] = useState<Selection | null>(null);
+  const { entryId } = useLocalSearchParams<{ entryId?: string }>();
   const calendar = usePrefs((state) => state.calendar);
   const workouts = usePrefs((state) => state.schedule);
   const getExercise = useExerciseLookup();
+  const allEntries = plannerEntries(calendar, workouts, (id) => getExercise(id)?.name);
+  const [initialEntry] = useState(() => allEntries.find((entry) => entry.id === entryId));
+  const [week, setWeek] = useState(() => weekStart(initialEntry ? new Date(`${initialEntry.date}T12:00:00`) : new Date()));
+  const [selection, setSelection] = useState<Selection | null>(() => initialEntry ? { date: initialEntry.date, time: initialEntry.time, entry: initialEntry } : null);
   const { width } = useWindowDimensions();
   const grid = useRef<ScrollViewInstance>(null);
   const hours = useRef<ScrollViewInstance>(null);
   const [gridOffset] = useState(() => new Animated.Value(0));
   const positioned = useRef(false);
+  const positionedDay = useRef(false);
   const today = toDateKey();
   const days = Array.from({ length: 7 }, (_, index) => addDays(week, index));
   const keys = days.map(toDateKey);
   const isCurrentWeek = keys.includes(today);
   const dayWidth = Math.max(88, Math.floor((width - 84) / 7));
 
-  const entries: PlannerEntry[] = [
-    ...calendar,
-    ...workouts.map((entry): PlannerEntry => ({
-      ...entry,
-      kind: "workout",
-      title: getExercise(entry.exerciseId)?.name ?? "Workout",
-      time: entry.time.slice(0, 5),
-      completed: entry.completed ?? false,
-      scheduledWorkout: true,
-    })),
-  ].filter((entry) => keys.includes(entry.date)).sort((a, b) => a.time.localeCompare(b.time));
+  const entries = allEntries.filter((entry) => keys.includes(entry.date)).sort((a, b) => a.time.localeCompare(b.time));
 
   const slots = new Map<string, PlannerEntry[]>();
   for (const entry of entries) {
@@ -92,6 +87,11 @@ export default function Planner() {
           nestedScrollEnabled
           scrollEventThrottle={16}
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: gridOffset } } }], { useNativeDriver: Platform.OS !== "web" })}
+          onContentSizeChange={() => {
+            if (!initialEntry || positionedDay.current) return;
+            positionedDay.current = true;
+            grid.current?.scrollTo({ x: keys.indexOf(initialEntry.date) * dayWidth, animated: false });
+          }}
         >
           <View style={{ width: 50 + dayWidth * days.length }} className="shrink-0 self-stretch">
             <View className="flex-row border-b border-line bg-forest">
@@ -113,7 +113,8 @@ export default function Planner() {
               onContentSizeChange={() => {
                 if (positioned.current) return;
                 positioned.current = true;
-                hours.current?.scrollTo({ y: 7 * ROW_HEIGHT, animated: false });
+                const hour = initialEntry ? Number(initialEntry.time.slice(0, 2)) : 7;
+                hours.current?.scrollTo({ y: hour * ROW_HEIGHT, animated: false });
               }}
             >
               {HOURS.map((time) => (
@@ -176,3 +177,4 @@ function WeekArrow({ direction, onPress }: { direction: "previous" | "next"; onP
     </Pressable>
   );
 }
+import { useLocalSearchParams } from "expo-router";

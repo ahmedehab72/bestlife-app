@@ -5,6 +5,7 @@ import { Platform } from "react-native";
 import type { Reminder } from "@/store/settings";
 import type { CalendarEntry, ScheduledWorkout } from "@/store/prefs";
 import { findExercise } from "@/lib/catalog";
+import { plannerEntries } from "@/features/planner/entries";
 
 const supported = Platform.OS !== "web";
 export const supportsLocalReminders = supported;
@@ -115,12 +116,8 @@ async function replaceReminders(
   if (!(await hasNotificationPermission())) return;
   await ensureChannel();
 
-  const events = [
-    ...schedule.map((item) => ({
-      ...item, title: findExercise(item.exerciseId)?.name ?? "Workout", kind: "workout",
-    })),
-    ...calendar,
-  ].filter((item) => item.reminder && !item.completed)
+  const events = plannerEntries(calendar, schedule, (id) => findExercise(id)?.name)
+    .filter((item) => item.reminder && !item.completed)
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 
   for (const s of events) {

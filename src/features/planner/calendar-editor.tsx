@@ -10,7 +10,7 @@ import { requestPlannerReminderPermission, supportsLocalReminders } from "@/lib/
 import { useMyFood } from "@/store/my-food";
 import { usePrefs, type CalendarEntry } from "@/store/prefs";
 
-export type PlannerEntry = CalendarEntry & { scheduledWorkout?: boolean };
+import type { PlannerEntry } from "./entries";
 
 const KINDS = [
   { value: "meal", label: "Meal" },

@@ -13,20 +13,16 @@ import { Timeline } from "@/features/today/timeline";
 import { WorkoutHero } from "@/features/today/workout-hero";
 import { useStreak } from "@/store/selectors";
 import { CATEGORY_IMAGE, EXERCISE_CATEGORIES } from "@/data/exercises";
-import { useMealPlans } from "@/lib/catalog";
-import { totalsFor } from "@/lib/nutrition";
 import { useUser } from "@/store/user";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-/** Home: header, search, banner, goal chips, category circles, exercise and meal photo cards. */
+/** Home: header, search, banner, goal chips, category circles, exercise cards and the daily meal schedule. */
 export default function Home() {
   const router = useRouter();
   const user = useUser((s) => s.user);
   const setOpen = useDrawer((s) => s.setOpen);
   const streak = useStreak();
 
-  const mealPlans = useMealPlans();
-  const meals = mealPlans.filter((p) => p.image);
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
 
   return (
@@ -104,46 +100,17 @@ export default function Home() {
           </ScrollView>
         </View>
 
-        <View className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text variant="h3">Meal Plans</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/meal-plans")}
-              className="flex-row items-center gap-1 py-2"
-            >
-              <Text variant="label" tone="accent">
-                See All
-              </Text>
-              <Icon icon={ChevronRight} size={16} color="pink" />
-            </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/meal-plans")}
+          className="flex-row items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 active:opacity-80"
+        >
+          <View className="flex-1 gap-1">
+            <Text variant="h3">Today&apos;s meals</Text>
+            <Text variant="bodySm" tone="muted">Log food and check your nutrition progress</Text>
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-4"
-          >
-            {meals.map((m) => (
-              <Pressable
-                key={m.id}
-                accessibilityRole="button"
-                onPress={() => router.push("/meal-plans")}
-                className="w-[200px] gap-2 active:opacity-80"
-              >
-                <Photo
-                  name={m.image ?? ""}
-                  className="h-[130px] w-full rounded-[20px] bg-line"
-                />
-                <Text variant="label" numberOfLines={2}>
-                  {m.name}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {totalsFor(m.items).calories} Kcal
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
+          <Icon icon={ChevronRight} size={20} />
+        </Pressable>
       </ScrollView>
       <AppDrawer />
     </SafeAreaView>

@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 
 import { Button, Chip, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
 import { getFood, useFoods } from "@/lib/catalog";
-import { defaultMealType, isMealType, MEAL_TYPES } from "@/features/food/meal-types";
+import { defaultMealType, isMealType, mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
 import { useDailyLog } from "@/store/daily-log";
 import { useMyFood } from "@/store/my-food";
@@ -20,7 +20,7 @@ export default function AddFood() {
   const params = useLocalSearchParams<{ meal?: string }>();
   const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<Tab>("recent");
+  const [tab, setTab] = useState<Tab>(isMealType(params.meal) ? "all" : "recent");
 
   const logs = useDailyLog((s) => s.logs);
   const mineIds = useMyFood((s) => s.foods);
@@ -48,7 +48,7 @@ export default function AddFood() {
 
   return (
     <Screen className="gap-4">
-      <Header title="Add food" hideBack right={<Button label="Close" variant="ghost" size="sm" onPress={() => router.back()} />} />
+      <Header title={`Add to ${mealLabel(meal).toLowerCase()}`} hideBack right={<Button label="Close" variant="ghost" size="sm" onPress={() => router.back()} />} />
       <Input icon={Search} placeholder="Search foods" value={query} onChangeText={setQuery} returnKeyType="search" />
       <Button label="Create your own food" icon={Plus} variant="secondary" size="md" block onPress={() => router.push("/create-food")} />
       <View className="flex-row flex-wrap gap-2">

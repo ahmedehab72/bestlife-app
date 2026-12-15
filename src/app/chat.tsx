@@ -30,8 +30,12 @@ import {
 import { streamAssistant } from "@/features/chat/assistant";
 import {
   applyProposals,
+  canPlan,
+  isPlan,
   describeDetail,
   describeProposal,
+  planProposals,
+  plannerDays,
   type LogProposal,
 } from "@/features/chat/log-actions";
 import type { Suggestion } from "@/features/chat/mock-bot";
@@ -49,7 +53,7 @@ type Message = {
   suggestions?: Suggestion[];
   /** Things the assistant offers to log; saved only after the user confirms. */
   log?: LogProposal[];
-  logState?: "pending" | "saved" | "dismissed";
+  logState?: "pending" | "planning" | "saved" | "planned" | "dismissed";
 };
 
 /** Chat assistant (UI only for now): suggests things to do based on what you write. */
@@ -114,6 +118,20 @@ export default function Chat() {
       uri: asset.uri,
       mime: asset.mimeType ?? "image/jpeg",
       data: asset.base64,
+    });
+  };
+
+  const confirmPlan = (msg: Message, date?: string, label = "") => {
+    if (!msg.log || (msg.logState !== "planning" && msg.logState !== "pending"))
+      return;
+    const n = planProposals(msg.log, date);
+    if (!n) return;
+    haptics.success();
+    setLogState(msg.id, "planned");
+    toast.show({
+      message: label
+        ? `Added to your planner · ${label}`
+        : "Added to your planner",
     });
   };
 
@@ -242,9 +260,15 @@ export default function Chat() {
                     <Text variant="caption" tone="muted">
                       {m.logState === "saved"
                         ? "Logged"
-                        : m.logState === "dismissed"
-                          ? "Not logged"
-                          : "Log this? (estimates)"}
+                        : m.logState === "planned"
+                          ? "Added to your planner"
+                          : m.logState === "dismissed"
+                            ? "Not logged"
+                            : m.logState === "planning"
+                              ? "Which day?"
+                              : isPlan(m.log)
+                                ? "Add to your planner? (estimates)"
+                                : "Log this? (estimates)"}
                     </Text>
                     {m.log.map((p, i) => (
                       <View key={i}>
@@ -257,17 +281,57 @@ export default function Chat() {
                       </View>
                     ))}
                     {m.logState === "pending" ? (
-                      <View className="flex-row gap-2">
-                        <Button
-                          label="Log it"
-                          size="sm"
-                          onPress={() => confirmLog(m)}
-                        />
+                      <View className="flex-row flex-wrap gap-2">
+                        {isPlan(m.log) ? (
+                          <Button
+                            label="Add to planner"
+                            size="sm"
+                            onPress={() => confirmPlan(m)}
+                          />
+                        ) : (
+                          <Button
+                            label="Log it"
+                            size="sm"
+                            onPress={() => confirmLog(m)}
+                          />
+                        )}
+                        {canPlan(m.log) ? (
+                          <Button
+                            label={isPlan(m.log) ? "Other day" : "Plan it"}
+                            size="sm"
+                            variant="secondary"
+                            onPress={() => setLogState(m.id, "planning")}
+                          />
+                        ) : null}
                         <Button
                           label="No thanks"
                           size="sm"
                           variant="ghost"
                           onPress={() => setLogState(m.id, "dismissed")}
+                        />
+                      </View>
+                    ) : null}
+                    {m.logState === "planning" ? (
+                      <View className="gap-3">
+                        <View className="flex-row flex-wrap gap-2">
+                          {plannerDays().map((d) => (
+                            <Chip
+                              key={d.date}
+                              label={d.label}
+                              onPress={() => confirmPlan(m, d.date, d.label)}
+                            />
+                          ))}
+                        </View>
+                        {m.log.some((p) => p.kind === "drink") ? (
+                          <Text variant="bodySm" tone="muted">
+                            Only food goes on the planner; drinks are skipped.
+                          </Text>
+                        ) : null}
+                        <Button
+                          label="Back"
+                          size="sm"
+                          variant="ghost"
+                          onPress={() => setLogState(m.id, "pending")}
                         />
                       </View>
                     ) : null}

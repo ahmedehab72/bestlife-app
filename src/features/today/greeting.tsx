@@ -9,25 +9,28 @@ function greetingFor(hour: number) {
   return "Good evening";
 }
 
-/** "Good morning, Sara" + the streak badge. */
-export function Greeting({ name, streak }: { name?: string; streak: number }) {
+/** "Good morning" + name on the left, the streak badge under it, and whatever the screen puts on the right. */
+export function Greeting({ name, streak, right }: { name?: string; streak: number; right?: React.ReactNode }) {
   return (
-    <View className="flex-row items-center justify-between">
-      <View className="flex-1 gap-0.5">
-        <Text variant="bodySm" tone="muted">
-          {greetingFor(new Date().getHours())}
-        </Text>
+    <View className="flex-row items-center justify-between gap-3">
+      <View className="flex-1 gap-1">
+        <View className="flex-row items-center gap-2">
+          <Text variant="bodySm" tone="muted">
+            {greetingFor(new Date().getHours())}
+          </Text>
+          <View
+            accessibilityLabel={`${streak} day streak`}
+            className="h-6 flex-row items-center gap-1 rounded-full bg-pink-soft px-2"
+          >
+            <Icon icon={Flame} size={13} color="pink" />
+            <Text variant="caption">{streak}</Text>
+          </View>
+        </View>
         <Text variant="h1" numberOfLines={1}>
           {name ?? "Friend"}
         </Text>
       </View>
-      <View
-        accessibilityLabel={`${streak} day streak`}
-        className="h-11 flex-row items-center gap-1.5 rounded-full bg-pink-soft px-4"
-      >
-        <Icon icon={Flame} size={18} color="pink" />
-        <Text variant="label">{streak}</Text>
-      </View>
+      {right}
     </View>
   );
 }

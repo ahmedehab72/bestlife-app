@@ -7,6 +7,7 @@ import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
 import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
+import { useTraining } from "@/store/training";
 import { useUser } from "@/store/user";
 
 import { syncCatalog } from "../sync/catalog-sync";
@@ -15,6 +16,7 @@ import { syncState } from "../sync/sync-state";
 
 import { pullMyFood, startMyFoodSync } from "../food/my-food-sync";
 import { pullCheckins, startCheckinSync } from "../progress/checkin-sync";
+import { pullTraining, startTrainingSync } from "../train/training-sync";
 import { useMyFood } from "@/store/my-food";
 import { useProgress } from "@/store/progress";
 import { useAccount } from "./account";
@@ -32,6 +34,7 @@ function resetLocalData() {
   useSettings.setState(useSettings.getInitialState(), true);
   useProgress.setState(useProgress.getInitialState(), true);
   useMyFood.setState(useMyFood.getInitialState(), true);
+  useTraining.setState(useTraining.getInitialState(), true);
 }
 
 async function handleSignedIn(session: Session) {
@@ -76,6 +79,7 @@ async function handleSignedIn(session: Session) {
         void pullAndMergeLogs(uid).catch(() => {});
         void pullCheckins();
         void pullMyFood();
+        void pullTraining(uid);
       }
     } catch {
       // Offline: keep what's on the device. A new account with no local data just goes to onboarding.
@@ -166,4 +170,5 @@ export async function initAuth() {
   startLogUploadSync();
   startCheckinSync();
   startMyFoodSync();
+  startTrainingSync();
 }

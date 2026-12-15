@@ -6,7 +6,7 @@ import type { DrinkType, Exercise, FoodItem, Move, PlanMove } from "@/types";
 type Row = {
   id: string; name: string; category: Exercise["category"]; muscle: Exercise["muscle"] | null; level: Exercise["level"];
   duration_min: number; kcal: number; description: string; image: string | null;
-  moves: { move_id: string; seconds: number; rest: number }[] | null;
+  moves: { move_id: string; seconds: number; rest: number; sets?: number; reps_min?: number; reps_max?: number; unit?: "reps" | "sec"; focus?: string }[] | null;
 };
 
 type MoveRow = {
@@ -74,7 +74,10 @@ async function syncExercises() {
       kcal: r.kcal,
       description: r.description,
       ...(r.image ? { image: r.image } : {}),
-      ...(r.moves?.length ? { moves: r.moves.map((m): PlanMove => ({ moveId: m.move_id, seconds: m.seconds, rest: m.rest })) } : {}),
+      ...(r.moves?.length ? { moves: r.moves.map((m): PlanMove => ({
+        moveId: m.move_id, seconds: m.seconds, rest: m.rest,
+        ...(m.sets ? { sets: m.sets, repsMin: m.reps_min ?? 8, repsMax: m.reps_max ?? 12, unit: m.unit ?? "reps", focus: m.focus ?? "" } : {}),
+      })) } : {}),
     })),
   );
 }

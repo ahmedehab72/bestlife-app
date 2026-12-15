@@ -1,16 +1,17 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Dumbbell, Plus, Utensils } from "lucide-react-native";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, View, useWindowDimensions, type ScrollViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Header, Icon, Text } from "@/components/ui";
 import { CalendarEditor } from "@/features/planner/calendar-editor";
-import { plannerEntries, type PlannerEntry } from "@/features/planner/entries";
+import { planEntries, plannerEntries, type PlannerEntry } from "@/features/planner/entries";
 import { useExerciseLookup } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { addDays, formatShortDate, toDateKey } from "@/lib/date";
 import { usePrefs } from "@/store/prefs";
+import { useTraining } from "@/store/training";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`);
 const ROW_HEIGHT = 52;
@@ -31,8 +32,12 @@ export default function Planner() {
   const { entryId } = useLocalSearchParams<{ entryId?: string }>();
   const calendar = usePrefs((state) => state.calendar);
   const workouts = usePrefs((state) => state.schedule);
+  const router = useRouter();
+  const plan = useTraining((state) => state.plan);
+  const catchUp = useTraining((state) => state.catchUp);
   const getExercise = useExerciseLookup();
-  const allEntries = plannerEntries(calendar, workouts, (id) => getExercise(id)?.name);
+  useEffect(() => catchUp(), [catchUp]);
+  const allEntries = [...planEntries(plan), ...plannerEntries(calendar, workouts, (id) => getExercise(id)?.name)];
   const [initialEntry] = useState(() => allEntries.find((entry) => entry.id === entryId));
   const [week, setWeek] = useState(() => weekStart(initialEntry ? new Date(`${initialEntry.date}T12:00:00`) : new Date()));
   const [selection, setSelection] = useState<Selection | null>(() => initialEntry ? { date: initialEntry.date, time: initialEntry.time, entry: initialEntry } : null);
@@ -133,7 +138,7 @@ export default function Planner() {
                             key={entry.id}
                             accessibilityRole="button"
                             accessibilityLabel={`${entry.time}, ${entry.title}${entry.completed ? ", done" : ""}`}
-                            onPress={() => setSelection({ date, time: entry.time, entry })}
+                            onPress={() => entry.planSession ? router.push({ pathname: "/training/day/[id]", params: { id: entry.id } }) : setSelection({ date, time: entry.time, entry })}
                             style={{ minHeight: 44 }}
                             className={cn("m-1 gap-1 rounded-xl px-2 py-1.5 active:opacity-70", EVENT_STYLES[entry.kind].color, entry.completed && "opacity-70")}
                           >

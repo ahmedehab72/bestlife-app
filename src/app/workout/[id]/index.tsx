@@ -1,11 +1,15 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { CalendarDays, Clock, Flame, Play } from "lucide-react-native";
+import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 
 import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
 import { MoveMedia } from "@/features/moves/move-media";
 import { useExerciseLookup, useMoves } from "@/lib/catalog";
 import { getRoutine } from "@/data/routines";
+import { strengthMoves } from "@/features/train/plan-builder";
+import { StrengthMoveRow } from "@/features/train/strength-move-row";
+import { useStartWorkout, useTargets } from "@/features/train/use-training";
 
 /** Workout detail: summary, what you'll do, Start / Schedule. */
 export default function WorkoutDetail() {
@@ -14,6 +18,11 @@ export default function WorkoutDetail() {
   const getExercise = useExerciseLookup();
   const exercise = getExercise(id);
   const library = useMoves();
+  const startWorkout = useStartWorkout();
+  // Gym days have sets and reps: they use the set-by-set player instead of the timer.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const strength = useMemo(() => strengthMoves(exercise), [exercise, library]);
+  const targets = useTargets(strength, false);
 
   if (!exercise) {
     return (
@@ -26,11 +35,16 @@ export default function WorkoutDetail() {
 
   const moves = getRoutine(exercise, library).filter((m) => m.kind === "work");
 
+  const start = () =>
+    strength.length
+      ? startWorkout({ title: exercise.name, exerciseId: exercise.id, moves: strength, light: false })
+      : router.push({ pathname: "/workout/[id]/player", params: { id } });
+
   return (
     <Screen
       footer={
         <View className="gap-3">
-          <Button label="Start" icon={Play} block onPress={() => router.push({ pathname: "/workout/[id]/player", params: { id } })} />
+          <Button label="Start" icon={Play} block onPress={start} />
           <Button
             label="Schedule"
             icon={CalendarDays}
@@ -68,10 +82,13 @@ export default function WorkoutDetail() {
       </Card>
 
       <Text variant="h3" className="mb-3">
-        {moves.length} exercises
+        {strength.length || moves.length} exercises
       </Text>
       <View className="gap-2">
-        {moves.map((m, i) => {
+        {strength.map((m, i) => (
+          <StrengthMoveRow key={m.moveId} move={m} target={targets[i]} />
+        ))}
+        {(strength.length ? [] : moves).map((m, i) => {
           const lib = library.find((x) => x.id === m.moveId);
           return (
             <Pressable

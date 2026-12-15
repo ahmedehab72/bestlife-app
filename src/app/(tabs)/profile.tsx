@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CircleHelp,
   Droplet,
+  Dumbbell,
   Flame,
   KeyRound,
   LayoutGrid,
@@ -34,6 +35,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     title: "My plan",
     rows: [
       { title: "Dashboard", icon: LayoutGrid, tone: "sage", href: "/dashboard" },
+      { title: "Gym plan", icon: Dumbbell, tone: "pink", href: "/training" },
       { title: "Weekly planner", icon: CalendarDays, tone: "food", href: "/planner" },
       { title: "Goals", icon: Target, tone: "sage", href: "/goals" },
       { title: "Hydration", icon: Droplet, tone: "water", href: "/water" },

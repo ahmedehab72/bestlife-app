@@ -44,7 +44,7 @@ export default function Exercise() {
       <View className="gap-4 px-5 pt-2">
         <View className="flex-row items-center justify-between gap-3">
           <Text variant="h1" className="flex-1">Full Exercise</Text>
-          <Button label="Planner" icon={CalendarDays} size="sm" variant="secondary" onPress={() => router.push("/planner")} />
+          <Button label="Gym plan" icon={CalendarDays} size="sm" variant="secondary" onPress={() => router.push("/training")} />
         </View>
         <Input icon={Search} placeholder="Search" value={query} onChangeText={setQuery} returnKeyType="search" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">

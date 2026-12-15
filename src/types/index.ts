@@ -57,7 +57,82 @@ export type Exercise = {
 };
 
 /** One step of a workout plan: which move, how long, and the rest after it. */
-export type PlanMove = { moveId: string; seconds: number; rest: number };
+export type PlanMove = {
+  moveId: string;
+  seconds: number;
+  rest: number;
+  /** Strength workouts only: sets × reps, and the part of the muscle this move trains ("Front thigh"). */
+  sets?: number;
+  repsMin?: number;
+  repsMax?: number;
+  /** "sec" = a timed hold (plank): the rep numbers are seconds. */
+  unit?: "reps" | "sec";
+  focus?: string;
+};
+
+/* ── Training plan (gym) ────────────────── */
+
+export type PlannedMove = {
+  moveId: string;
+  /** Kept so the plan still reads well if the library isn't loaded. */
+  name: string;
+  focus: string;
+  sets: number;
+  repsMin: number;
+  repsMax: number;
+  unit: "reps" | "sec";
+  /** Rest between sets, in seconds. */
+  rest: number;
+};
+
+export type PlanSession = {
+  id: string;
+  /** Training week 1–4. Stays the same when the session slides to a later date. */
+  week: number;
+  /** "YYYY-MM-DD" */
+  date: string;
+  title: string;
+  muscles: MuscleGroup[];
+  moves: PlannedMove[];
+  done: boolean;
+};
+
+export type TrainingPlan = {
+  id: string;
+  source: "ai" | "template" | "manual";
+  /** One line from the coach about why the plan looks like this. */
+  note: string;
+  startDate: string;
+  /** Training weekdays, 0 = Sunday. */
+  weekdays: number[];
+  /** "HH:mm" */
+  time: string;
+  minutes: number;
+  reminder: boolean;
+  sessions: PlanSession[];
+};
+
+export type SetLog = { kg: number; reps: number; done: boolean };
+export type MoveLog = PlannedMove & { log: SetLog[] };
+export type Feel = "easy" | "right" | "hard";
+
+/** A finished strength workout: what was really lifted. */
+export type TrainingLog = {
+  id: string;
+  planSessionId?: string;
+  title: string;
+  /** "YYYY-MM-DD" */
+  date: string;
+  /** ISO timestamp */
+  at: string;
+  durationSec: number;
+  kcal: number;
+  feel?: Feel;
+  /** Deliberately easy session (deload week, tired): not used to judge progress. */
+  light: boolean;
+  moves: MoveLog[];
+  synced?: boolean;
+};
 
 /** A single exercise from the library, with its GIF and what it targets. */
 export type Move = {

@@ -27,7 +27,7 @@ export default function MoveDetail() {
   return (
     <Screen footer={<Button label="Back to workout" variant="secondary" block onPress={() => router.back()} />}>
       <Header />
-      <MoveMedia move={move} className="h-[280px] w-full rounded-[28px]" />
+      <MoveMedia animate move={move} className="h-[280px] w-full rounded-[28px]" />
 
       <View className="mt-5 gap-1">
         <Text variant="caption" tone="accent">

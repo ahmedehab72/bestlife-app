@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { Dumbbell } from "lucide-react-native";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -5,13 +6,16 @@ import { View } from "react-native";
 import { EmptyState, Header, ListRow, Screen } from "@/components/ui";
 import { useExerciseLookup } from "@/lib/catalog";
 import { useDailyLog } from "@/store/daily-log";
+import { useTraining } from "@/store/training";
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
 export default function WorkoutHistory() {
   const getExercise = useExerciseLookup();
+  const router = useRouter();
   const logs = useDailyLog((s) => s.logs);
+  const gym = useTraining((s) => s.logs);
 
   const workouts = useMemo(
     () =>
@@ -28,16 +32,21 @@ export default function WorkoutHistory() {
         <EmptyState icon={Dumbbell} title="No workouts yet" description="Finish a workout and it will show up here." />
       ) : (
         <View className="gap-2">
-          {workouts.map((w) => (
+          {workouts.map((w) => {
+            // A gym workout and its daily-log entry are saved in the same moment.
+            const detail = gym.find((g) => Math.abs(Date.parse(g.at) - Date.parse(w.at)) < 2000);
+            return (
             <ListRow
               key={w.id}
+              onPress={detail ? () => router.push({ pathname: "/training/summary/[id]", params: { id: detail.id } }) : undefined}
               icon={Dumbbell}
               iconTone="pink"
-              title={getExercise(w.exerciseId)?.name ?? "Workout"}
+              title={detail?.title ?? getExercise(w.exerciseId)?.name ?? "Workout"}
               subtitle={`${dateLabel(w.at)} · ${w.durationMin} min`}
               value={`${w.kcal} kcal`}
             />
-          ))}
+            );
+          })}
         </View>
       )}
     </Screen>

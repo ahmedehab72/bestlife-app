@@ -1,3 +1,4 @@
+import { GYM_DAY_EXERCISES } from "@/data/gym-days";
 import type { Exercise, ExerciseCategory, MuscleGroup } from "@/types";
 
 export const EXERCISE_CATEGORIES: { id: ExerciseCategory; label: string }[] = [
@@ -18,6 +19,7 @@ export const MUSCLE_GROUPS: { id: MuscleGroup; label: string }[] = [
 ];
 
 export const EXERCISES: Exercise[] = [
+  ...GYM_DAY_EXERCISES,
   // Cardio
   { id: "cardio-jump-rope", name: "Exercises with Jumping Rope", category: "cardio", level: "beginner", durationMin: 10, kcal: 110, image: "ex-jump-rope", description: "Skipping rounds with short breaks." },
   { id: "cardio-run", name: "Easy Run", category: "cardio", level: "beginner", durationMin: 30, kcal: 300, image: "cat-cardio", description: "Steady conversational-pace run." },

@@ -19,6 +19,7 @@ import { useProgress } from "@/store/progress";
 import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
 import { useStoresHydrated } from "@/store/storage";
+import { useTraining } from "@/store/training";
 import { useUser } from "@/store/user";
 
 SplashScreen.preventAutoHideAsync();
@@ -33,6 +34,7 @@ const PERSISTED_STORES = [
   useCatalog,
   useProgress,
   useMyFood,
+  useTraining,
 ];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */
@@ -106,6 +108,11 @@ export default function RootLayout() {
           <Stack.Screen name="move/[id]" />
           <Stack.Screen name="schedule" />
           <Stack.Screen name="planner" />
+          <Stack.Screen name="training/index" />
+          <Stack.Screen name="training/setup" />
+          <Stack.Screen name="training/day/[id]" />
+          <Stack.Screen name="training/player" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
+          <Stack.Screen name="training/summary/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="workout-history" />
           <Stack.Screen name="add-drink" options={{ presentation: "modal" }} />
           <Stack.Screen name="drink-log" />

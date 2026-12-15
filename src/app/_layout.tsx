@@ -1,8 +1,8 @@
 import "@/global.css";
 
-import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { ErrorState } from "@/components/ui";
 import { initAuth } from "@/features/auth/auth-sync";
@@ -54,6 +54,19 @@ export default function RootLayout() {
   useEffect(() => {
     if (storesReady) void initAuth();
   }, [storesReady]);
+
+  // Right after sign-up/login the guards switch from (auth) to (onboarding). The router's anchor is (tabs),
+  // which isn't available yet, so it can land on a blank screen: go to the first onboarding step explicitly.
+  const router = useRouter();
+  const inOnboarding = isSignedIn && !onboardingDone;
+  const wasInOnboarding = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const was = wasInOnboarding.current;
+    wasInOnboarding.current = inOnboarding;
+    if (was === false && inOnboarding)
+      router.replace({ pathname: "/[step]", params: { step: "1" } });
+  }, [ready, inOnboarding, router]);
 
   useReminderSync(ready && isSignedIn);
   useInboxSync(ready && isSignedIn);

@@ -11,6 +11,7 @@ import { NextReminder } from "@/features/today/next-reminder";
 import { ProgressCard } from "@/features/progress/progress-card";
 import { Timeline } from "@/features/today/timeline";
 import { WorkoutHero } from "@/features/today/workout-hero";
+import { useInbox } from "@/store/inbox";
 import { useStreak } from "@/store/selectors";
 import { CATEGORY_IMAGE, EXERCISE_CATEGORIES } from "@/data/exercises";
 import { useUser } from "@/store/user";
@@ -22,6 +23,7 @@ export default function Home() {
   const user = useUser((s) => s.user);
   const setOpen = useDrawer((s) => s.setOpen);
   const streak = useStreak();
+  const unread = useInbox((s) => s.unread);
 
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
 
@@ -49,6 +51,16 @@ export default function Home() {
               className="size-11 items-center justify-center rounded-full border border-line bg-surface active:opacity-70"
             >
               <Icon icon={Bell} size={20} />
+              {unread > 0 ? (
+                <View className="absolute -right-0.5 -top-0.5 min-w-[18px] items-center rounded-full bg-pink px-1">
+                  <Text
+                    variant="caption"
+                    className="text-[10px] leading-[16px] text-forest"
+                  >
+                    {unread > 9 ? "9+" : unread}
+                  </Text>
+                </View>
+              ) : null}
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -71,8 +83,12 @@ export default function Home() {
             <Icon icon={CalendarDays} size={21} />
           </View>
           <View className="flex-1">
-            <Text variant="h3" tone="inverse">Weekly planner</Text>
-            <Text variant="bodySm" tone="inverse" className="opacity-80">Meals, workouts and activities</Text>
+            <Text variant="h3" tone="inverse">
+              Weekly planner
+            </Text>
+            <Text variant="bodySm" tone="inverse" className="opacity-80">
+              Meals, workouts and activities
+            </Text>
           </View>
           <Icon icon={ChevronRight} size={20} color="surface" />
         </Pressable>
@@ -121,7 +137,9 @@ export default function Home() {
         >
           <View className="flex-1 gap-1">
             <Text variant="h3">Today&apos;s meals</Text>
-            <Text variant="bodySm" tone="muted">Log food and check your nutrition progress</Text>
+            <Text variant="bodySm" tone="muted">
+              Log food and check your nutrition progress
+            </Text>
           </View>
           <Icon icon={ChevronRight} size={20} />
         </Pressable>

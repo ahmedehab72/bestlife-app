@@ -6,6 +6,7 @@ import { useEffect } from "react";
 
 import { ErrorState } from "@/components/ui";
 import { initAuth } from "@/features/auth/auth-sync";
+import { useInboxSync } from "@/features/notifications/use-inbox-sync";
 import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
@@ -22,7 +23,17 @@ import { useUser } from "@/store/user";
 
 SplashScreen.preventAutoHideAsync();
 
-const PERSISTED_STORES = [useSession, useUser, useGoals, useDailyLog, usePrefs, useSettings, useCatalog, useProgress, useMyFood];
+const PERSISTED_STORES = [
+  useSession,
+  useUser,
+  useGoals,
+  useDailyLog,
+  usePrefs,
+  useSettings,
+  useCatalog,
+  useProgress,
+  useMyFood,
+];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
@@ -45,6 +56,7 @@ export default function RootLayout() {
   }, [storesReady]);
 
   useReminderSync(ready && isSignedIn);
+  useInboxSync(ready && isSignedIn);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -54,7 +66,12 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F4EEDC" } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: "#F4EEDC" },
+        }}
+      >
         {/* Not signed in → auth */}
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="(auth)" />
@@ -68,7 +85,10 @@ export default function RootLayout() {
         {/* Otherwise → the app */}
         <Stack.Protected guard={isSignedIn && onboardingDone}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="workout/[id]" options={{ animation: "slide_from_bottom" }} />
+          <Stack.Screen
+            name="workout/[id]"
+            options={{ animation: "slide_from_bottom" }}
+          />
           <Stack.Screen name="category/[id]" />
           <Stack.Screen name="move/[id]" />
           <Stack.Screen name="schedule" />
@@ -79,9 +99,15 @@ export default function RootLayout() {
           <Stack.Screen name="drink/[id]" />
           <Stack.Screen name="drink-type/[id]" />
           <Stack.Screen name="my-cups" />
-          <Stack.Screen name="goal-reached" options={{ presentation: "transparentModal", animation: "fade" }} />
+          <Stack.Screen
+            name="goal-reached"
+            options={{ presentation: "transparentModal", animation: "fade" }}
+          />
           <Stack.Screen name="add-food" options={{ presentation: "modal" }} />
-          <Stack.Screen name="create-food" options={{ presentation: "modal" }} />
+          <Stack.Screen
+            name="create-food"
+            options={{ presentation: "modal" }}
+          />
           <Stack.Screen name="create-meal" />
           <Stack.Screen name="food/[id]" />
           <Stack.Screen name="meal/[id]" />
@@ -91,7 +117,10 @@ export default function RootLayout() {
           <Stack.Screen name="water" />
           <Stack.Screen name="stats/[kind]" />
           <Stack.Screen name="journey" />
-          <Stack.Screen name="add-checkin" options={{ presentation: "modal" }} />
+          <Stack.Screen
+            name="add-checkin"
+            options={{ presentation: "modal" }}
+          />
           <Stack.Screen name="streak" />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="edit-profile" />

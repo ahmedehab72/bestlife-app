@@ -62,11 +62,15 @@ export async function deleteRemoteCheckin(c: Checkin) {
 export async function pullCheckins() {
   const uid = userId();
   if (!uid) return;
-  const { data, error } = await supabase.from("progress_checkins").select("*").eq("user_id", uid).order("date", { ascending: false }).limit(500);
+  const { data, error } = await supabase.from("progress_checkins").select("*").eq("user_id", uid).order("date", { ascending: false }).order("created_at", { ascending: false }).limit(500);
   if (error || !data) return;
-  const have = new Set(useProgress.getState().checkins.map((c) => c.id));
+  const have = new Map(useProgress.getState().checkins.map((c) => [c.id, c]));
   for (const r of data) {
-    if (have.has(r.id)) continue;
+    const local = have.get(r.id);
+    if (local) {
+      if (r.photo_path && !local.photoPath) useProgress.getState().updateCheckin(r.id, { photoPath: r.photo_path });
+      continue;
+    }
     useProgress.setState((s) => ({
       checkins: [
         ...s.checkins,
@@ -77,14 +81,21 @@ export async function pullCheckins() {
   await pushCheckins();
 }
 
-/** Signed URLs for private photos stored only on the server (cached for the session). */
-const signed = new Map<string, string>();
+/** Signed URLs for private photos stored only on the server, reused until shortly before they expire. */
+const URL_SECONDS = 3600;
+const signed = new Map<string, { url: string; until: number }>();
+export const forgetSignedUrl = (path: string) => void signed.delete(path);
 export async function signedPhotoUrl(path: string): Promise<string | null> {
   const hit = signed.get(path);
-  if (hit) return hit;
-  const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
-  if (data?.signedUrl) signed.set(path, data.signedUrl);
-  return data?.signedUrl ?? null;
+  if (hit && hit.until > Date.now()) return hit.url;
+  try {
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, URL_SECONDS);
+    if (!data?.signedUrl) return null;
+    signed.set(path, { url: data.signedUrl, until: Date.now() + (URL_SECONDS - 300) * 1000 });
+    return data.signedUrl;
+  } catch {
+    return null;
+  }
 }
 
 /** Starts uploading whenever the check-in list changes. */

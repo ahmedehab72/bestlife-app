@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { X } from "lucide-react-native";
 import { useState } from "react";
 import { Modal, Pressable, View } from "react-native";
@@ -9,15 +8,14 @@ import { formatShortDate } from "@/lib/date";
 import { useUnits } from "@/store/settings";
 import type { Checkin } from "@/types";
 
-import { useCheckinPhoto } from "./checkin-photo";
+import { CheckinImage } from "./checkin-photo";
 
 function Shot({ checkin, label }: { checkin: Checkin; label: string }) {
-  const uri = useCheckinPhoto(checkin);
   const { weight } = useUnits();
   return (
     <View className="flex-1 gap-2">
       <View className="flex-1 overflow-hidden rounded-3xl bg-forest">
-        {uri ? <Image source={{ uri }} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
+        <CheckinImage checkin={checkin} />
       </View>
       <View className="items-center">
         <Text variant="label" tone="inverse">

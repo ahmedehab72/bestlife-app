@@ -75,7 +75,9 @@ async function handleSignedIn(session: Session) {
       }
       void touchLastSeen(uid);
       void syncCatalog();
-      if (useSession.getState().onboardingDone || remote.onboardingDone) {
+      // These check who is signed in, so the session has to be set first (otherwise a fresh login pulls nothing).
+      useSession.setState({ isSignedIn: true, userId: uid });
+      if (useSession.getState().onboardingDone) {
         void pullAndMergeLogs(uid).catch(() => {});
         void pullCheckins();
         void pullMyFood();

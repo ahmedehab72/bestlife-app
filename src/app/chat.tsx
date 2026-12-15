@@ -7,8 +7,10 @@ import {
   SendHorizontal,
   SquarePen,
 } from "lucide-react-native";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -38,6 +40,13 @@ import {
   plannerDays,
   type LogProposal,
 } from "@/features/chat/log-actions";
+import {
+  clearHistory,
+  displayText,
+  fetchHistory,
+  type HistoryCursor,
+  type StoredMessage,
+} from "@/features/chat/history";
 import type { Suggestion } from "@/features/chat/mock-bot";
 import { getChatStrings } from "@/features/chat/strings";
 import { cn } from "@/lib/cn";
@@ -46,6 +55,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 type Message = {
   id: number;
+  /** Set for messages loaded from the saved history. */
+  dbId?: string;
   from: "user" | "bot";
   text: string;
   /** Local uri of a food photo the user sent. */
@@ -67,11 +78,66 @@ export default function Chat() {
   const [inputFocused, setInputFocused] = useState(false);
   const [typing, setTyping] = useState(false);
   const t = useMemo(() => getChatStrings(), []);
-  // Only messages after this moment are used as context by the assistant, so "New chat" really starts fresh.
-  const since = useRef(new Date().toISOString());
-  const [messages, setMessages] = useState<Message[]>(() => [
-    { id: 1, from: "bot", text: t.greeting },
-  ]);
+  /** True when the next content-size change should scroll to the bottom (not when older messages are prepended). */
+  const stick = useRef(true);
+  const cursor = useRef<HistoryCursor | null>(null);
+  /** Older messages only auto-load once the user has actually scrolled (not from the initial jump to the bottom). */
+  const dragged = useRef(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [ready, setReady] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  /** Only the greeting is on screen (no saved history, nothing sent yet). */
+  const fresh =
+    messages.length === 1 && !messages[0].dbId && messages[0].from === "bot";
+
+  const greeting = (): Message => ({
+    id: nextId.current++,
+    from: "bot",
+    text: t.greeting,
+  });
+  const fromStored = (m: StoredMessage): Message => ({
+    id: nextId.current++,
+    dbId: m.id,
+    from: m.role === "user" ? "user" : "bot",
+    text: displayText(m.content),
+  });
+
+  // Open the chat with the last few days of messages (first page); older ones load as you scroll up.
+  useEffect(() => {
+    let cancelled = false;
+    fetchHistory()
+      .then((page) => {
+        if (cancelled) return;
+        cursor.current = page.cursor;
+        setHasMore(page.hasMore);
+        setMessages(
+          page.messages.length ? page.messages.map(fromStored) : [greeting()],
+        );
+      })
+      .catch(() => !cancelled && setMessages([greeting()]))
+      .finally(() => !cancelled && setReady(true));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const loadOlder = async () => {
+    if (!hasMore || loadingMore || !cursor.current) return;
+    setLoadingMore(true);
+    try {
+      const page = await fetchHistory(cursor.current);
+      cursor.current = page.cursor;
+      setHasMore(page.hasMore);
+      stick.current = false; // keep the reader where they are
+      setMessages((m) => [...page.messages.map(fromStored), ...m]);
+    } catch {
+      toast.show({ message: "Couldn't load earlier messages" });
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const setLogState = (id: number, logState: Message["logState"]) =>
     setMessages((m) => m.map((x) => (x.id === id ? { ...x, logState } : x)));
@@ -138,9 +204,21 @@ export default function Chat() {
   const newChat = () => {
     if (typing) return;
     haptics.tap();
-    since.current = new Date().toISOString();
-    setText("");
-    setMessages([{ id: nextId.current++, from: "bot", text: t.greeting }]);
+    Alert.alert(t.newChat, t.newChatBody, [
+      { text: t.cancel, style: "cancel" },
+      {
+        text: t.newChat,
+        style: "destructive",
+        onPress: () => {
+          void clearHistory().catch(() => {});
+          cursor.current = null;
+          setHasMore(false);
+          stick.current = true;
+          setText("");
+          setMessages([greeting()]);
+        },
+      },
+    ]);
   };
 
   const send = async (
@@ -150,6 +228,7 @@ export default function Chat() {
     const value = raw.trim();
     if ((!value && !photo) || typing) return;
     haptics.tap();
+    stick.current = true;
     setMessages((m) => [
       ...m,
       { id: nextId.current++, from: "user", text: value, image: photo?.uri },
@@ -164,7 +243,7 @@ export default function Chat() {
         setMessages((m) =>
           m.map((x) => (x.id === botId ? { ...x, text: x.text + chunk } : x)),
         ),
-      since.current,
+      undefined,
       photo ? { mime: photo.mime, data: photo.data } : undefined,
     );
     // An empty final text means the stream broke midway: keep what already arrived.
@@ -202,10 +281,10 @@ export default function Chat() {
                 accessibilityRole="button"
                 accessibilityLabel={t.newChat}
                 onPress={newChat}
-                disabled={typing || messages.length <= 1}
+                disabled={typing || fresh || !ready}
                 className={cn(
                   "size-11 items-center justify-center",
-                  (typing || messages.length <= 1) && "opacity-40",
+                  (typing || fresh || !ready) && "opacity-40",
                 )}
               >
                 <Icon icon={SquarePen} size={22} />
@@ -216,12 +295,35 @@ export default function Chat() {
         <ScrollView
           ref={scroll}
           style={{ flex: 1 }}
-          onContentSizeChange={() =>
-            scroll.current?.scrollToEnd({ animated: true })
-          }
+          onContentSizeChange={() => {
+            if (stick.current) scroll.current?.scrollToEnd({ animated: true });
+          }}
+          scrollEventThrottle={100}
+          onScrollBeginDrag={() => {
+            dragged.current = true;
+          }}
+          onScroll={(e) => {
+            if (dragged.current && e.nativeEvent.contentOffset.y < 120)
+              void loadOlder();
+          }}
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           contentContainerClassName="gap-3 px-5 pb-4 pt-2"
           keyboardShouldPersistTaps="handled"
         >
+          {!ready ? (
+            <View className="items-center py-10">
+              <ActivityIndicator colorClassName="accent-forest" />
+            </View>
+          ) : null}
+          {hasMore ? (
+            <View className="items-center">
+              {loadingMore ? (
+                <ActivityIndicator colorClassName="accent-forest" />
+              ) : (
+                <Chip label={t.earlier} onPress={() => void loadOlder()} />
+              )}
+            </View>
+          ) : null}
           {messages
             .filter((m) => m.text || m.image)
             .map((m) => (
@@ -355,7 +457,7 @@ export default function Chat() {
               <Text tone="muted">{t.typing}</Text>
             </View>
           ) : null}
-          {messages.length === 1 ? (
+          {fresh ? (
             <View className="mt-2 flex-row flex-wrap gap-2">
               {t.starters.map((s) => (
                 <Chip key={s} label={s} onPress={() => send(s)} />
@@ -364,7 +466,7 @@ export default function Chat() {
           ) : null}
         </ScrollView>
 
-        {messages.length > 1 ? (
+        {ready && !fresh ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}

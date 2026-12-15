@@ -6,6 +6,10 @@ type ChatStrings = {
   placeholder: string;
   typing: string;
   newChat: string;
+  newChatBody: string;
+  cancel: string;
+  earlier: string;
+  loading: string;
 };
 
 const EN: ChatStrings = {
@@ -26,6 +30,10 @@ const EN: ChatStrings = {
   placeholder: "Message",
   typing: "Typing…",
   newChat: "New chat",
+  newChatBody: "Your previous messages will be deleted.",
+  cancel: "Cancel",
+  earlier: "Load earlier messages",
+  loading: "Loading…",
 };
 
 const AR: ChatStrings = {
@@ -45,6 +53,10 @@ const AR: ChatStrings = {
   placeholder: "اكتب رسالتك",
   typing: "بيكتب…",
   newChat: "شات جديد",
+  newChatBody: "هتتمسح الرسائل القديمة.",
+  cancel: "إلغاء",
+  earlier: "تحميل رسائل أقدم",
+  loading: "جاري التحميل…",
 };
 
 export function getChatStrings(): ChatStrings {

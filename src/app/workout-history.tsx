@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 
 import { EmptyState, Header, ListRow, Screen } from "@/components/ui";
+import { REMOVED_EXERCISE_NAMES } from "@/data/exercises";
 import { useExerciseLookup } from "@/lib/catalog";
 import { useDailyLog } from "@/store/daily-log";
 import { useTraining } from "@/store/training";
@@ -41,7 +42,7 @@ export default function WorkoutHistory() {
               onPress={detail ? () => router.push({ pathname: "/training/summary/[id]", params: { id: detail.id } }) : undefined}
               icon={Dumbbell}
               iconTone="pink"
-              title={detail?.title ?? getExercise(w.exerciseId)?.name ?? "Workout"}
+              title={detail?.title ?? getExercise(w.exerciseId)?.name ?? REMOVED_EXERCISE_NAMES[w.exerciseId] ?? "Workout"}
               subtitle={`${dateLabel(w.at)} · ${w.durationMin} min`}
               value={`${w.kcal} kcal`}
             />

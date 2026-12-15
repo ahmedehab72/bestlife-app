@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { EmptyState, ListRow, Text } from "@/components/ui";
+import { REMOVED_EXERCISE_NAMES } from "@/data/exercises";
 import { getDrinkType, useExerciseLookup } from "@/lib/catalog";
 import { useDayLog } from "@/store/selectors";
 
@@ -47,7 +48,7 @@ export function Timeline({ limit }: { limit?: number }) {
     ...day.workouts.map((w) => ({
       id: w.id,
       at: w.at,
-      title: getExercise(w.exerciseId)?.name ?? "Workout",
+      title: getExercise(w.exerciseId)?.name ?? REMOVED_EXERCISE_NAMES[w.exerciseId] ?? "Workout",
       subtitle: `${w.durationMin} min`,
       value: `${w.kcal} kcal`,
       icon: Dumbbell,

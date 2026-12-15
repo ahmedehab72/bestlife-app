@@ -82,7 +82,7 @@ export default function WorkoutDetail() {
       </Card>
 
       <Text variant="h3" className="mb-3">
-        {strength.length || moves.length} exercises
+        {strength.length || moves.length} {(strength.length || moves.length) === 1 ? "exercise" : "exercises"}
       </Text>
       <View className="gap-2">
         {strength.map((m, i) => (

@@ -4,6 +4,7 @@ import { fetch as expoFetch } from "expo/fetch";
 
 import { supabase } from "@/lib/supabase";
 
+import { toProposals } from "./log-actions";
 import { getBotReply, type BotReply, type Suggestion } from "./mock-bot";
 
 type RemoteSuggestion = { label: string; route: string; category?: string };
@@ -58,6 +59,10 @@ export async function askAssistant(message: string): Promise<BotReply> {
 export async function streamAssistant(
   message: string,
   onDelta: (chunk: string) => void,
+  /** ISO time the current chat started; the assistant ignores older messages. */
+  since?: string,
+  /** A food photo (base64, already compressed) to analyse. */
+  image?: { mime: string; data: string },
 ): Promise<BotReply> {
   let received = false;
   try {
@@ -76,6 +81,8 @@ export async function streamAssistant(
         },
         body: JSON.stringify({
           message,
+          since,
+          image,
           tzOffsetMin: new Date().getTimezoneOffset(),
         }),
       },
@@ -99,6 +106,7 @@ export async function streamAssistant(
           t: string;
           text?: string;
           suggestions?: RemoteSuggestion[];
+          log?: Record<string, unknown>[];
         };
         if (evt.t === "delta" && evt.text) {
           received = true;
@@ -110,6 +118,7 @@ export async function streamAssistant(
             suggestions: (evt.suggestions ?? [])
               .map(toSuggestion)
               .filter((s): s is Suggestion => !!s),
+            log: toProposals(evt.log),
           };
         } else if (evt.t === "error") {
           throw new Error("assistant error");
@@ -122,6 +131,11 @@ export async function streamAssistant(
   } catch {
     // If part of a reply is already on screen, don't replace it with an unrelated canned answer.
     if (received) return { text: "", suggestions: [] };
+    if (image)
+      return {
+        text: "I couldn't analyse the photo right now. Please try again in a moment.",
+        suggestions: [],
+      };
     return getBotReply(message);
   }
 }

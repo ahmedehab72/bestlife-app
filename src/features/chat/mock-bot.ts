@@ -1,7 +1,13 @@
 import type { Href } from "expo-router";
 
+import type { LogProposal } from "./log-actions";
+
 export type Suggestion = { label: string; href: Href };
-export type BotReply = { text: string; suggestions: Suggestion[] };
+export type BotReply = {
+  text: string;
+  suggestions: Suggestion[];
+  log?: LogProposal[];
+};
 
 /**
  * Placeholder "brain" for the chat UI: picks a canned reply from keywords.
@@ -24,7 +30,10 @@ export function getBotReply(input: string): BotReply {
     return {
       text: "For weight loss, mix cardio with a calorie target you can stick to. Here are two places to start.",
       suggestions: [
-        { label: "Cardio workouts", href: { pathname: "/exercise", params: { category: "cardio" } } },
+        {
+          label: "Cardio workouts",
+          href: { pathname: "/exercise", params: { category: "cardio" } },
+        },
         { label: "Meal plans", href: "/meal-plans" },
       ],
     };
@@ -33,7 +42,10 @@ export function getBotReply(input: string): BotReply {
     return {
       text: "To build muscle, train each group twice a week and eat enough protein.",
       suggestions: [
-        { label: "Gym workouts", href: { pathname: "/exercise", params: { category: "gym" } } },
+        {
+          label: "Gym workouts",
+          href: { pathname: "/exercise", params: { category: "gym" } },
+        },
         { label: "Protein goal", href: "/goals" },
       ],
     };
@@ -42,8 +54,14 @@ export function getBotReply(input: string): BotReply {
     return {
       text: "A light stretch or yoga session can help you recover. Keep it easy today.",
       suggestions: [
-        { label: "Stretching", href: { pathname: "/exercise", params: { category: "stretch" } } },
-        { label: "Yoga", href: { pathname: "/exercise", params: { category: "yoga" } } },
+        {
+          label: "Stretching",
+          href: { pathname: "/exercise", params: { category: "stretch" } },
+        },
+        {
+          label: "Yoga",
+          href: { pathname: "/exercise", params: { category: "yoga" } },
+        },
       ],
     };
   }
@@ -57,7 +75,7 @@ export function getBotReply(input: string): BotReply {
     };
   }
   return {
-    text: "I can suggest workouts, meals or hydration based on what you tell me. Try: \"I want to lose weight\" or \"I feel tired\".",
+    text: 'I can suggest workouts, meals or hydration based on what you tell me. Try: "I want to lose weight" or "I feel tired".',
     suggestions: [
       { label: "Browse exercises", href: "/exercise" },
       { label: "Today's progress", href: "/dashboard" },

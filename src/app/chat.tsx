@@ -1,6 +1,13 @@
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { SendHorizontal } from "lucide-react-native";
-import { useRef, useState } from "react";
+import {
+  Camera,
+  ImageIcon,
+  SendHorizontal,
+  SquarePen,
+} from "lucide-react-native";
+import { useMemo, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -11,9 +18,24 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 
-import { Chip, Header, Icon, Text } from "@/components/ui";
+import {
+  BottomSheet,
+  Button,
+  Chip,
+  Header,
+  Icon,
+  Text,
+  useToast,
+} from "@/components/ui";
 import { streamAssistant } from "@/features/chat/assistant";
+import {
+  applyProposals,
+  describeDetail,
+  describeProposal,
+  type LogProposal,
+} from "@/features/chat/log-actions";
 import type { Suggestion } from "@/features/chat/mock-bot";
+import { getChatStrings } from "@/features/chat/strings";
 import { cn } from "@/lib/cn";
 import { haptics } from "@/lib/haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,61 +44,122 @@ type Message = {
   id: number;
   from: "user" | "bot";
   text: string;
+  /** Local uri of a food photo the user sent. */
+  image?: string;
   suggestions?: Suggestion[];
+  /** Things the assistant offers to log; saved only after the user confirms. */
+  log?: LogProposal[];
+  logState?: "pending" | "saved" | "dismissed";
 };
-
-const STARTERS = [
-  "I want to lose weight",
-  "I feel tired today",
-  "Build muscle",
-  "Drink more water",
-];
-/** Always-available shortcuts above the input; they use the assistant's knowledge of today's numbers. */
-const QUICK_REPLIES = [
-  "What's left for today?",
-  "Plan my workout",
-  "What should I eat?",
-  "Am I drinking enough?",
-];
 
 /** Chat assistant (UI only for now): suggests things to do based on what you write. */
 export default function Chat() {
   const router = useRouter();
+  const toast = useToast();
+  const [photoSheet, setPhotoSheet] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const nextId = useRef(2);
   const [text, setText] = useState("");
   const [inputFocused, setInputFocused] = useState(false);
   const [typing, setTyping] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      from: "bot",
-      text: "Hi! Tell me how you feel or what you want to achieve, and I'll suggest what to do next.",
-    },
+  const t = useMemo(() => getChatStrings(), []);
+  // Only messages after this moment are used as context by the assistant, so "New chat" really starts fresh.
+  const since = useRef(new Date().toISOString());
+  const [messages, setMessages] = useState<Message[]>(() => [
+    { id: 1, from: "bot", text: t.greeting },
   ]);
 
-  const send = async (raw: string) => {
+  const setLogState = (id: number, logState: Message["logState"]) =>
+    setMessages((m) => m.map((x) => (x.id === id ? { ...x, logState } : x)));
+
+  const confirmLog = (msg: Message) => {
+    if (!msg.log || msg.logState !== "pending") return;
+    applyProposals(msg.log);
+    haptics.success();
+    setLogState(msg.id, "saved");
+    toast.show({ message: "Added to today's log" });
+  };
+
+  /** Takes or picks a meal photo and sends it (with whatever is typed as the caption). */
+  const pickPhoto = async (fromCamera: boolean) => {
+    setPhotoSheet(false);
+    haptics.tap();
+    const perm = fromCamera
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      toast.show({
+        message: fromCamera
+          ? "Allow camera access to photograph your meal"
+          : "Allow photo access to choose a picture",
+      });
+      return;
+    }
+    // Low quality on purpose: plenty for recognising food, keeps the upload small and fast.
+    const options: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ["images"],
+      quality: 0.35,
+      base64: true,
+    };
+    const res = fromCamera
+      ? await ImagePicker.launchCameraAsync(options)
+      : await ImagePicker.launchImageLibraryAsync(options);
+    const asset = res.canceled ? undefined : res.assets[0];
+    if (!asset?.base64) return;
+    if (asset.base64.length > 4_000_000) {
+      toast.show({ message: "That photo is too large. Try a smaller one." });
+      return;
+    }
+    void send(text, {
+      uri: asset.uri,
+      mime: asset.mimeType ?? "image/jpeg",
+      data: asset.base64,
+    });
+  };
+
+  const newChat = () => {
+    if (typing) return;
+    haptics.tap();
+    since.current = new Date().toISOString();
+    setText("");
+    setMessages([{ id: nextId.current++, from: "bot", text: t.greeting }]);
+  };
+
+  const send = async (
+    raw: string,
+    photo?: { uri: string; mime: string; data: string },
+  ) => {
     const value = raw.trim();
-    if (!value || typing) return;
+    if ((!value && !photo) || typing) return;
     haptics.tap();
     setMessages((m) => [
       ...m,
-      { id: nextId.current++, from: "user", text: value },
+      { id: nextId.current++, from: "user", text: value, image: photo?.uri },
     ]);
     setText("");
     setTyping(true);
     const botId = nextId.current++;
     setMessages((m) => [...m, { id: botId, from: "bot", text: "" }]);
-    const reply = await streamAssistant(value, (chunk) =>
-      setMessages((m) =>
-        m.map((x) => (x.id === botId ? { ...x, text: x.text + chunk } : x)),
-      ),
+    const reply = await streamAssistant(
+      value,
+      (chunk) =>
+        setMessages((m) =>
+          m.map((x) => (x.id === botId ? { ...x, text: x.text + chunk } : x)),
+        ),
+      since.current,
+      photo ? { mime: photo.mime, data: photo.data } : undefined,
     );
     // An empty final text means the stream broke midway: keep what already arrived.
     setMessages((m) =>
       m.map((x) =>
         x.id === botId
-          ? { ...x, text: reply.text || x.text, suggestions: reply.suggestions }
+          ? {
+              ...x,
+              text: reply.text || x.text,
+              suggestions: reply.suggestions,
+              log: reply.log?.length ? reply.log : undefined,
+              logState: reply.log?.length ? "pending" : undefined,
+            }
           : x,
       ),
     );
@@ -94,7 +177,23 @@ export default function Chat() {
         edges={["top", "bottom", "left", "right"]}
       >
         <View className="px-5">
-          <Header title="AI Assistant" />
+          <Header
+            title="AI Assistant"
+            right={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.newChat}
+                onPress={newChat}
+                disabled={typing || messages.length <= 1}
+                className={cn(
+                  "size-11 items-center justify-center",
+                  (typing || messages.length <= 1) && "opacity-40",
+                )}
+              >
+                <Icon icon={SquarePen} size={22} />
+              </Pressable>
+            }
+          />
         </View>
         <ScrollView
           ref={scroll}
@@ -106,7 +205,7 @@ export default function Chat() {
           keyboardShouldPersistTaps="handled"
         >
           {messages
-            .filter((m) => m.text)
+            .filter((m) => m.text || m.image)
             .map((m) => (
               <View
                 key={m.id}
@@ -117,18 +216,63 @@ export default function Chat() {
               >
                 <View
                   className={cn(
-                    "rounded-3xl px-4 py-3",
+                    "gap-2 rounded-3xl px-4 py-3",
                     m.from === "user"
                       ? "rounded-br-lg bg-forest"
                       : "rounded-bl-lg border border-line bg-surface",
                   )}
                 >
-                  <Text
-                    className={m.from === "user" ? "text-surface" : undefined}
-                  >
-                    {m.text}
-                  </Text>
+                  {m.image ? (
+                    <Image
+                      source={{ uri: m.image }}
+                      style={{ width: 200, height: 200, borderRadius: 16 }}
+                      contentFit="cover"
+                    />
+                  ) : null}
+                  {m.text ? (
+                    <Text
+                      className={m.from === "user" ? "text-surface" : undefined}
+                    >
+                      {m.text}
+                    </Text>
+                  ) : null}
                 </View>
+                {m.log && m.logState ? (
+                  <View className="gap-3 rounded-3xl border border-line bg-surface p-4">
+                    <Text variant="caption" tone="muted">
+                      {m.logState === "saved"
+                        ? "Logged"
+                        : m.logState === "dismissed"
+                          ? "Not logged"
+                          : "Log this? (estimates)"}
+                    </Text>
+                    {m.log.map((p, i) => (
+                      <View key={i}>
+                        <Text variant="label">{describeProposal(p)}</Text>
+                        {describeDetail(p) ? (
+                          <Text variant="bodySm" tone="muted">
+                            {describeDetail(p)}
+                          </Text>
+                        ) : null}
+                      </View>
+                    ))}
+                    {m.logState === "pending" ? (
+                      <View className="flex-row gap-2">
+                        <Button
+                          label="Log it"
+                          size="sm"
+                          onPress={() => confirmLog(m)}
+                        />
+                        <Button
+                          label="No thanks"
+                          size="sm"
+                          variant="ghost"
+                          onPress={() => setLogState(m.id, "dismissed")}
+                        />
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
                 {m.suggestions ? (
                   <View className="flex-row flex-wrap gap-2">
                     {m.suggestions.map((s) => (
@@ -144,12 +288,12 @@ export default function Chat() {
             ))}
           {typing && !messages[messages.length - 1]?.text ? (
             <View className="self-start rounded-3xl rounded-bl-lg border border-line bg-surface px-4 py-3">
-              <Text tone="muted">Typing…</Text>
+              <Text tone="muted">{t.typing}</Text>
             </View>
           ) : null}
           {messages.length === 1 ? (
             <View className="mt-2 flex-row flex-wrap gap-2">
-              {STARTERS.map((s) => (
+              {t.starters.map((s) => (
                 <Chip key={s} label={s} onPress={() => send(s)} />
               ))}
             </View>
@@ -164,7 +308,7 @@ export default function Chat() {
             style={{ flexGrow: 0 }}
             contentContainerClassName="gap-2 px-5 pb-2 pt-2"
           >
-            {QUICK_REPLIES.map((q) => (
+            {t.quickReplies.map((q) => (
               <Chip
                 key={q}
                 label={q}
@@ -175,13 +319,28 @@ export default function Chat() {
           </ScrollView>
         ) : null}
         <View className="flex-row items-center gap-2 border-t border-line bg-background px-5 py-2">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add a photo of your meal"
+            onPress={() => {
+              haptics.tap();
+              setPhotoSheet(true);
+            }}
+            disabled={typing}
+            className={cn(
+              "size-12 items-center justify-center rounded-full border border-line bg-surface active:opacity-80",
+              typing && "opacity-40",
+            )}
+          >
+            <Icon icon={Camera} size={20} />
+          </Pressable>
           <TextInput
             value={text}
             underlineColorAndroid="transparent"
             onFocus={() => setInputFocused(true)}
             onBlur={() => setInputFocused(false)}
             onChangeText={setText}
-            placeholder="Message"
+            placeholder={t.placeholder}
             placeholderTextColor="#5c6b60"
             onSubmitEditing={() => send(text)}
             returnKeyType="send"
@@ -203,6 +362,32 @@ export default function Chat() {
             <Icon icon={SendHorizontal} size={20} />
           </Pressable>
         </View>
+        <BottomSheet
+          visible={photoSheet}
+          onClose={() => setPhotoSheet(false)}
+          title="Log a meal from a photo"
+        >
+          <View className="gap-3">
+            <Button
+              label="Take a photo"
+              icon={Camera}
+              variant="dark"
+              block
+              onPress={() => void pickPhoto(true)}
+            />
+            <Button
+              label="Choose from library"
+              icon={ImageIcon}
+              variant="secondary"
+              block
+              onPress={() => void pickPhoto(false)}
+            />
+            <Text variant="bodySm" tone="muted" className="text-center">
+              The photo is sent to our AI to estimate calories. Estimates can be
+              off, so you confirm before anything is saved.
+            </Text>
+          </View>
+        </BottomSheet>
       </SafeAreaView>
     </KeyboardAvoidingView>
   );

@@ -40,7 +40,7 @@ export default function Exercise() {
   const isOn = (f: Filter) => JSON.stringify(f) === JSON.stringify(filter);
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+    <SafeAreaView style={{ flex: 1 }} className="bg-background" edges={["top"]}>
       <View className="gap-4 px-5 pt-2">
         <View className="flex-row items-center justify-between gap-3">
           <Text variant="h1" className="flex-1">Full Exercise</Text>

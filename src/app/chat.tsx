@@ -12,7 +12,6 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
@@ -278,15 +277,14 @@ export default function Chat() {
   };
 
   return (
-    <KeyboardAvoidingView
+    <SafeAreaView
       style={{ flex: 1 }}
       className="bg-background"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      edges={["top", "bottom", "left", "right"]}
     >
-      <SafeAreaView
-        style={{ flex: 1 }}
-        edges={["top", "bottom", "left", "right"]}
-      >
+      {/* Android is edge-to-edge, so the window doesn't resize for the keyboard: it needs a behavior too.
+          Kept inside the safe area so the bottom inset isn't added on top of the keyboard height. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View className="px-5">
           <Header
             title="AI Assistant"
@@ -309,6 +307,10 @@ export default function Chat() {
         <ScrollView
           ref={scroll}
           style={{ flex: 1 }}
+          // The list shrinks when the keyboard opens: keep the latest message in view.
+          onLayout={() => {
+            if (stick.current) scroll.current?.scrollToEnd({ animated: true });
+          }}
           onContentSizeChange={() => {
             if (stick.current) scroll.current?.scrollToEnd({ animated: true });
           }}
@@ -568,7 +570,7 @@ export default function Chat() {
             </Text>
           </View>
         </BottomSheet>
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

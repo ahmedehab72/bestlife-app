@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Platform, View } from "react-native";
+import { KeyboardAvoidingView, View } from "react-native";
 
 import { Header, Screen, Text } from "@/components/ui";
 
@@ -16,7 +16,7 @@ export function AuthShell({ title, subtitle, hideBack, footer, children }: Props
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       className="bg-background"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <Screen footer={footer}>
         <Header hideBack={hideBack} />

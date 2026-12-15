@@ -87,7 +87,11 @@ export default function Schedule() {
         <Icon icon={X} size={22} />
       </Pressable>
 
-      <SafeAreaView edges={["bottom"]} className="-mt-8 flex-1 rounded-t-[32px] bg-background">
+      <SafeAreaView
+        edges={["bottom"]}
+        // SafeAreaView ignores className on native, so layout and look go in `style`.
+        style={{ flex: 1, marginTop: -32, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: "#F4EEDC" }}
+      >
         <ScrollView contentContainerClassName="gap-5 px-5 pb-6 pt-5" showsVerticalScrollIndicator={false}>
           <Text variant="h2">Schedule Exercise</Text>
 

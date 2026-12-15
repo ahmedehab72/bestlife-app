@@ -64,7 +64,8 @@ export default function Planner() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    // flex must be in `style`: this SafeAreaView ignores className on native, which collapses the grid.
+    <SafeAreaView style={{ flex: 1 }} className="bg-background">
       <View className="gap-4 px-4 pb-3">
         <Header title="Weekly planner" />
         <View className="flex-row items-center justify-between gap-2">

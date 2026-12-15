@@ -28,7 +28,7 @@ export default function Home() {
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+    <SafeAreaView style={{ flex: 1 }} className="bg-background" edges={["top"]}>
       <ScrollView
         contentContainerClassName="gap-6 px-5 pb-36 pt-2"
         showsVerticalScrollIndicator={false}

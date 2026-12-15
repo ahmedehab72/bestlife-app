@@ -36,7 +36,7 @@ export default function MealPlans() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+    <SafeAreaView style={{ flex: 1 }} className="bg-background" edges={["top"]}>
       <ScrollView ref={scroll} contentContainerClassName="gap-5 px-5 pb-36 pt-2" showsVerticalScrollIndicator={false}>
         <Button label="Weekly planner" icon={CalendarDays} variant="secondary" size="md" onPress={() => router.push("/planner")} />
         <FoodHome />

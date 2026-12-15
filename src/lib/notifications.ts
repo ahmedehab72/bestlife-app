@@ -5,6 +5,7 @@ import { Platform } from "react-native";
 import type { Reminder } from "@/store/settings";
 import type { CalendarEntry, ScheduledWorkout } from "@/store/prefs";
 import { findExercise } from "@/lib/catalog";
+import { mealLabel } from "@/features/food/meal-types";
 import { plannerEntries } from "@/features/planner/entries";
 
 const supported = Platform.OS !== "web";
@@ -51,10 +52,15 @@ export async function requestPlannerReminderPermission() {
   const allowed = await requestNotificationPermission();
   if (!allowed || Platform.OS !== "android") return { allowed, exact: allowed };
 
-  const exact = await Notifications.getExactAlarmPermissionsAsync().catch(() => ({ granted: false, canAskAgain: false }));
-  if (exact.granted || !exact.canAskAgain || requestedExactAlarm) return { allowed, exact: exact.granted };
+  const exact = await Notifications.getExactAlarmPermissionsAsync().catch(
+    () => ({ granted: false, canAskAgain: false }),
+  );
+  if (exact.granted || !exact.canAskAgain || requestedExactAlarm)
+    return { allowed, exact: exact.granted };
   requestedExactAlarm = true;
-  const result = await Notifications.requestExactAlarmPermissionsAsync().catch(() => exact);
+  const result = await Notifications.requestExactAlarmPermissionsAsync().catch(
+    () => exact,
+  );
   return { allowed, exact: result.granted };
 }
 
@@ -66,7 +72,11 @@ const toMinutes = (hhmm: string) => {
 type Slot = { title: string; body: string; minutes: number; days: number[] };
 
 /** Everything that should fire, expressed as (minute-of-day, days). */
-export function buildSlots(reminders: Reminder[], wake: string, sleep: string): Slot[] {
+export function buildSlots(
+  reminders: Reminder[],
+  wake: string,
+  sleep: string,
+): Slot[] {
   const slots: Slot[] = [];
 
   for (const r of reminders) {
@@ -78,12 +88,27 @@ export function buildSlots(reminders: Reminder[], wake: string, sleep: string): 
       if (end <= start) end += 24 * 60; // bedtime after midnight
       const step = (r.everyHours ?? 2) * 60;
       for (let t = start + step; t < end; t += step) {
-        slots.push({ title: "Time for water", body: "Have a glass — your body will thank you.", minutes: t % (24 * 60), days: r.days });
+        slots.push({
+          title: "Time for water",
+          body: "Have a glass — your body will thank you.",
+          minutes: t % (24 * 60),
+          days: r.days,
+        });
       }
     } else if (r.kind === "workout") {
-      slots.push({ title: "Workout time", body: "Your workout is waiting. Let's move!", minutes: toMinutes(r.time), days: r.days });
+      slots.push({
+        title: "Workout time",
+        body: "Your workout is waiting. Let's move!",
+        minutes: toMinutes(r.time),
+        days: r.days,
+      });
     } else {
-      slots.push({ title: r.label, body: "Take a moment to log your meal.", minutes: toMinutes(r.time), days: r.days });
+      slots.push({
+        title: r.label,
+        body: "Take a moment to log your meal.",
+        minutes: toMinutes(r.time),
+        days: r.days,
+      });
     }
   }
 
@@ -100,7 +125,9 @@ export function syncReminders(
   sleep: string,
   calendar: CalendarEntry[],
 ): Promise<void> {
-  reminderSync = reminderSync.catch(() => {}).then(() => replaceReminders(reminders, schedule, wake, sleep, calendar));
+  reminderSync = reminderSync
+    .catch(() => {})
+    .then(() => replaceReminders(reminders, schedule, wake, sleep, calendar));
   return reminderSync;
 }
 
@@ -116,9 +143,15 @@ async function replaceReminders(
   if (!(await hasNotificationPermission())) return;
   await ensureChannel();
 
-  const events = plannerEntries(calendar, schedule, (id) => findExercise(id)?.name)
+  const events = plannerEntries(
+    calendar,
+    schedule,
+    (id) => findExercise(id)?.name,
+  )
     .filter((item) => item.reminder && !item.completed)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+    .sort(
+      (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time),
+    );
 
   for (const s of events) {
     const [h, m] = s.time.split(":").map(Number);
@@ -128,10 +161,19 @@ async function replaceReminders(
     await Notifications.scheduleNotificationAsync({
       content: {
         title: s.title,
-        body: s.kind === "meal" ? "Your planned meal is due now." : s.kind === "workout" ? "Time for your workout." : "Your planned activity is due now.",
+        body:
+          s.kind === "meal"
+            ? `${s.mealType ? mealLabel(s.mealType) : "Meal"} time: your planned meal is due now.`
+            : s.kind === "workout"
+              ? "Time for your workout."
+              : "Your planned activity is due now.",
         sound: "default",
       },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: CHANNEL },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: when,
+        channelId: CHANNEL,
+      },
     });
   }
 
@@ -142,7 +184,12 @@ async function replaceReminders(
     if (slot.days.length === 7) {
       await Notifications.scheduleNotificationAsync({
         content,
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          hour,
+          minute,
+          channelId: CHANNEL,
+        },
       });
     } else {
       for (const day of slot.days) {

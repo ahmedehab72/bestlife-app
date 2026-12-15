@@ -50,6 +50,10 @@ import {
 import type { Suggestion } from "@/features/chat/mock-bot";
 import { getChatStrings } from "@/features/chat/strings";
 import { cn } from "@/lib/cn";
+import {
+  requestPlannerReminderPermission,
+  supportsLocalReminders,
+} from "@/lib/notifications";
 import { haptics } from "@/lib/haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -187,17 +191,27 @@ export default function Chat() {
     });
   };
 
-  const confirmPlan = (msg: Message, date?: string, label = "") => {
+  const confirmPlan = async (msg: Message, date?: string, label = "") => {
     if (!msg.log || (msg.logState !== "planning" && msg.logState !== "pending"))
       return;
-    const n = planProposals(msg.log, date);
-    if (!n) return;
+    setLogState(msg.id, "planned"); // immediately, so a double tap can't add it twice
+    // Planned meals notify you at their time, so ask for notification permission now.
+    const { allowed } = supportsLocalReminders
+      ? await requestPlannerReminderPermission().catch(() => ({
+          allowed: false,
+        }))
+      : { allowed: false };
+    const n = planProposals(msg.log, date, allowed);
+    if (!n) {
+      setLogState(msg.id, "planning");
+      return;
+    }
     haptics.success();
-    setLogState(msg.id, "planned");
+    const where = label ? ` · ${label}` : "";
     toast.show({
-      message: label
-        ? `Added to your planner · ${label}`
-        : "Added to your planner",
+      message: allowed
+        ? `Added to your planner${where}. We'll remind you at the time.`
+        : `Added to your planner${where}. Allow notifications to get reminded.`,
     });
   };
 

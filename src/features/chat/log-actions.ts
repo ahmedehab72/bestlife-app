@@ -18,6 +18,8 @@ export type LogProposal =
       fat: number;
       /** 0 = already eaten; 1-6 = the assistant is planning it that many days ahead. */
       daysAhead: number;
+      /** "HH:mm" when the user named a time for a planned meal. */
+      time?: string;
     };
 
 type RemoteLog = Record<string, unknown>;
@@ -53,6 +55,10 @@ export function toProposals(items: RemoteLog[] | undefined): LogProposal[] {
           6,
           Math.max(0, Math.round(Number(it.daysAhead)) || 0),
         ),
+        ...(typeof it.time === "string" &&
+        /^([01]\d|2[0-3]):[0-5]\d$/.test(it.time)
+          ? { time: it.time }
+          : {}),
       });
     }
   }
@@ -74,7 +80,7 @@ export const isPlan = (proposals: LogProposal[]) =>
 export function describeProposal(p: LogProposal): string {
   if (p.kind === "drink")
     return `${p.amountMl} ml ${getDrinkType(p.typeId)?.name ?? p.typeId}`;
-  return `${p.name} · ~${Math.round(p.calories)} kcal${p.daysAhead > 0 ? ` · ${dayLabel(p.daysAhead)}` : ""}`;
+  return `${p.name} · ~${Math.round(p.calories)} kcal${p.daysAhead > 0 ? ` · ${dayLabel(p.daysAhead)}${p.time ? ` ${p.time}` : ""}` : ""}`;
 }
 
 /** Secondary line (macros) for food items. */
@@ -142,7 +148,12 @@ export function plannerDays(
 }
 
 /** Adds the food proposals to the weekly planner (not to the log): all on `date`, or each on the day the assistant named. Returns how many were planned. */
-export function planProposals(proposals: LogProposal[], date?: string): number {
+export function planProposals(
+  proposals: LogProposal[],
+  date?: string,
+  /** Remind the user at the planned time (needs notification permission). */
+  reminder = false,
+): number {
   const prefs = usePrefs.getState();
   let planned = 0;
   for (const p of proposals) {
@@ -151,8 +162,8 @@ export function planProposals(proposals: LogProposal[], date?: string): number {
       kind: "meal",
       title: p.name,
       date: date ?? toDateKey(addDays(new Date(), Math.max(1, p.daysAhead))),
-      time: MEAL_TIME[p.meal],
-      reminder: false,
+      time: p.time ?? MEAL_TIME[p.meal],
+      reminder,
       completed: false,
       mealType: p.meal,
       foodId: ensureFood(p),

@@ -114,7 +114,7 @@ export default function RootLayout() {
           <Stack.Screen name="training/player" options={{ animation: "slide_from_bottom", gestureEnabled: false }} />
           <Stack.Screen name="training/summary/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="workout-history" />
-          <Stack.Screen name="add-drink" options={{ presentation: "modal" }} />
+          <Stack.Screen name="add-drink" options={{ presentation: "modal", animation: "fade" }} />
           <Stack.Screen name="drink-log" />
           <Stack.Screen name="drink/[id]" />
           <Stack.Screen name="drink-type/[id]" />
@@ -123,10 +123,10 @@ export default function RootLayout() {
             name="goal-reached"
             options={{ presentation: "transparentModal", animation: "fade" }}
           />
-          <Stack.Screen name="add-food" options={{ presentation: "modal" }} />
+          <Stack.Screen name="add-food" options={{ presentation: "modal", animation: "fade" }} />
           <Stack.Screen
             name="create-food"
-            options={{ presentation: "modal" }}
+            options={{ presentation: "modal", animation: "fade" }}
           />
           <Stack.Screen name="create-meal" />
           <Stack.Screen name="food/[id]" />
@@ -139,7 +139,7 @@ export default function RootLayout() {
           <Stack.Screen name="journey" />
           <Stack.Screen
             name="add-checkin"
-            options={{ presentation: "modal" }}
+            options={{ presentation: "modal", animation: "fade" }}
           />
           <Stack.Screen name="streak" />
           <Stack.Screen name="achievements" />

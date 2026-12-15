@@ -1,5 +1,4 @@
 import { KeyboardAvoidingView, Modal, Pressable, View } from "react-native";
-import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "./text";
@@ -16,18 +15,16 @@ export function BottomSheet({ visible, onClose, title, avoidKeyboard = false, ch
   const { bottom } = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView
         enabled={avoidKeyboard}
         behavior="padding"
         className="flex-1 justify-end"
       >
-        <Animated.View entering={FadeIn} exiting={FadeOut} className="absolute inset-0 bg-forest/50">
+        <View className="absolute inset-0 bg-forest/50">
           <Pressable accessibilityLabel="Close" onPress={onClose} className="flex-1" />
-        </Animated.View>
-        <Animated.View
-          entering={SlideInDown.springify().damping(20)}
-          exiting={SlideOutDown}
+        </View>
+        <View
           style={{ paddingBottom: bottom + 16 }}
           className="rounded-t-[32px] bg-background px-5 pt-3"
         >
@@ -38,7 +35,7 @@ export function BottomSheet({ visible, onClose, title, avoidKeyboard = false, ch
             </Text>
           ) : null}
           {children}
-        </Animated.View>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );

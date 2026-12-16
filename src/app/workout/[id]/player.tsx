@@ -90,7 +90,7 @@ export default function WorkoutPlayer() {
         {libMove ? (
           <MoveMedia move={libMove} className="h-[260px] w-full rounded-b-[36px]" />
         ) : (
-          <Photo name="hero-player" className="h-[260px] w-full rounded-b-[36px] bg-line" />
+          <Photo name={exerciseImage(exercise)} className="h-[260px] w-full rounded-b-[36px] bg-line" />
         )}
         <Pressable
           accessibilityRole="button"

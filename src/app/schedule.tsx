@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Photo } from "@/components/photo";
 import { SwipeRow } from "@/components/swipe-row";
 import { Button, Icon, ListRow, Text, Toggle, useToast, WheelPicker } from "@/components/ui";
+import { exerciseImage } from "@/data/exercises";
 import { useExerciseLookup } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { toDateKey } from "@/lib/date";
@@ -75,9 +76,11 @@ export default function Schedule() {
 
   const upcoming = [...schedule].filter((s) => s.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 
+  const first = getExercise(picked[0] ?? "");
+
   return (
     <View className="flex-1 bg-forest">
-      <Photo name="hero-player" className="h-[240px] w-full" />
+      <Photo name={first ? exerciseImage(first) : "hero-player"} className="h-[240px] w-full" />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close"

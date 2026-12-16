@@ -3,9 +3,11 @@ import { CalendarDays, Clock, Flame, Play } from "lucide-react-native";
 import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 
+import { Photo } from "@/components/photo";
 import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
 import { MoveMedia } from "@/features/moves/move-media";
 import { useExerciseLookup, useMoves } from "@/lib/catalog";
+import { exerciseImage } from "@/data/exercises";
 import { getRoutine } from "@/data/routines";
 import { strengthMoves } from "@/features/train/plan-builder";
 import { StrengthMoveRow } from "@/features/train/strength-move-row";
@@ -56,6 +58,7 @@ export default function WorkoutDetail() {
       }
     >
       <Header />
+      <Photo name={exerciseImage(exercise)} className="mb-3 h-[200px] w-full rounded-[28px] bg-line" />
       <Card tone="dark" className="mb-6 gap-4 p-5">
         <Text variant="caption" className="text-pink-soft">
           {exercise.category.replace("-", " ")}

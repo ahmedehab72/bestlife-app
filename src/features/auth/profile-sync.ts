@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { usePrefs } from "@/store/prefs";
 import { useSettings } from "@/store/settings";
+import { useTraining } from "@/store/training";
 import type { Goals, User } from "@/types";
 
 type ProfileRow = {
@@ -125,26 +126,40 @@ export async function pushSettings(userId: string) {
     weight_unit: st.weightUnit,
     volume_unit: st.volumeUnit,
     reminders: st.reminders,
-    favorites: { cups: pr.cups, foods: pr.favoriteFoods, exercises: pr.favoriteExercises },
+    favorites: { cups: pr.cups, foods: pr.favoriteFoods, exercises: pr.favoriteExercises, remindersOn: true },
   });
   if (error) throw error;
 }
 
-export async function pullSettings(userId: string) {
+/**
+ * Loads the settings. Returns true when the account was last saved before reminders were on by default:
+ * the caller then turns them on once (`remindersOn` is stored with the next save, so later choices are kept).
+ */
+export async function pullSettings(userId: string): Promise<boolean> {
   const { data, error } = await supabase.from("user_settings").select("*").eq("user_id", userId).maybeSingle();
   if (error) throw error;
-  if (!data) return;
+  if (!data) return true;
   useSettings.setState({
     weightUnit: data.weight_unit,
     volumeUnit: data.volume_unit,
     ...(Array.isArray(data.reminders) && data.reminders.length ? { reminders: data.reminders } : {}),
   });
-  const f = (data.favorites ?? {}) as { cups?: unknown; foods?: string[]; exercises?: string[] };
+  const f = (data.favorites ?? {}) as { cups?: unknown; foods?: string[]; exercises?: string[]; remindersOn?: boolean };
   usePrefs.setState({
     ...(Array.isArray(f.cups) && f.cups.length ? { cups: f.cups as never } : {}),
     favoriteFoods: f.foods ?? [],
     favoriteExercises: f.exercises ?? [],
   });
+  return !f.remindersOn;
+}
+
+/** Turns on every reminder: the general ones, the planner's and the gym plan's. */
+export function enableAllReminders() {
+  const on = <T extends { reminder: boolean }>(x: T): T => (x.reminder ? x : { ...x, reminder: true });
+  useSettings.setState((s) => ({ reminders: s.reminders.map((r) => ({ ...r, enabled: true })) }));
+  usePrefs.setState((s) => ({ calendar: s.calendar.map(on), schedule: s.schedule.map(on) }));
+  const { plan } = useTraining.getState();
+  if (plan && !plan.reminder) useTraining.setState({ plan: on(plan), planDirty: true });
 }
 
 export async function touchLastSeen(userId: string) {

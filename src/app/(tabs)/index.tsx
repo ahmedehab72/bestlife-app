@@ -16,7 +16,7 @@ import { useUnreadReminders } from "@/store/reminder-history";
 import { useStreak } from "@/store/selectors";
 import { useUser } from "@/store/user";
 
-/** Home: today only. Greeting, daily rings, workout, planner, today's log and progress. Other areas live in the tabs. */
+/** Home: today only. Greeting, planner, daily rings, workout, today's log and progress. Other areas live in the tabs. */
 export default function Home() {
   const router = useRouter();
   const user = useUser((s) => s.user);
@@ -64,9 +64,6 @@ export default function Home() {
           }
         />
 
-        <DailyRings />
-        <WorkoutHero />
-
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push("/planner")}
@@ -77,7 +74,7 @@ export default function Home() {
           </View>
           <View className="flex-1">
             <Text variant="h3" tone="inverse">
-              Weekly planner
+              My Planner
             </Text>
             <Text variant="bodySm" tone="inverse" className="opacity-80">
               {nextGlass ? `Next water reminder · ${nextGlass}` : "Meals, workouts and activities"}
@@ -86,6 +83,8 @@ export default function Home() {
           <Icon icon={ChevronRight} size={20} color="surface" />
         </Pressable>
 
+        <DailyRings />
+        <WorkoutHero />
         <Timeline limit={5} />
         <ProgressCard />
       </ScrollView>

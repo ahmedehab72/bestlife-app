@@ -107,7 +107,7 @@ export default function TrainingPlanScreen() {
       ))}
 
       <View className="gap-2">
-        <Button label="Open weekly planner" icon={CalendarDays} variant="secondary" size="md" block onPress={() => router.push("/planner")} />
+        <Button label="Open My Planner" icon={CalendarDays} variant="secondary" size="md" block onPress={() => router.push("/planner")} />
         <Button label="New plan" icon={RotateCcw} variant="ghost" size="md" block onPress={() => router.push("/training/setup")} />
         <Button
           label="End this plan"

@@ -23,7 +23,7 @@ import { pullTraining, startTrainingSync } from "../train/training-sync";
 import { useMyFood } from "@/store/my-food";
 import { useProgress } from "@/store/progress";
 import { useAccount } from "./account";
-import { fetchGoals, fetchProfile, pullSettings, pushGoals, pushProfile, pushSettings, touchLastSeen } from "./profile-sync";
+import { enableAllReminders, fetchGoals, fetchProfile, pullSettings, pushGoals, pushProfile, pushSettings, touchLastSeen } from "./profile-sync";
 
 let started = false;
 
@@ -49,6 +49,7 @@ async function handleSignedIn(session: Session) {
   const store = useSession.getState();
 
   const sameAccount = store.userId === uid;
+  let turnRemindersOn = false;
   syncState.applyingRemote = true;
   try {
     if (!sameAccount) resetLocalData();
@@ -68,7 +69,7 @@ async function handleSignedIn(session: Session) {
         const goals = await fetchGoals(uid);
         if (goals) useGoals.setState({ goals });
         else useGoals.getState().recalculate(remote.user);
-        await pullSettings(uid).catch(() => {});
+        turnRemindersOn = await pullSettings(uid).catch(() => false);
         useSession.setState({ onboardingDone: true });
       } else if (sameAccount && store.onboardingDone && useUser.getState().user) {
         // Finished onboarding offline earlier: push it up now.
@@ -99,6 +100,11 @@ async function handleSignedIn(session: Session) {
     void pushAvatar();
   } finally {
     syncState.applyingRemote = false;
+  }
+  if (turnRemindersOn) {
+    // After the flag is cleared, so the changed planner entries and plan are uploaded too.
+    enableAllReminders();
+    await pushSettings(uid).catch(() => {});
   }
 }
 

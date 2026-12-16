@@ -74,7 +74,7 @@ export default function RootLayout() {
       router.replace({ pathname: "/[step]", params: { step: "1" } });
   }, [ready, inOnboarding, router]);
 
-  useReminderSync(ready && isSignedIn);
+  useReminderSync(ready && isSignedIn && onboardingDone);
   useInboxSync(ready && isSignedIn);
   useReminderTaps(ready && isSignedIn && onboardingDone);
 

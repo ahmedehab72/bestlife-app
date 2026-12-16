@@ -9,7 +9,7 @@ import { useUnits } from "@/store/settings";
 
 type Row = { label: string; value: string; goal: string; icon: LucideIcon; color: ColorToken };
 
-/** Four nested rings (food · water · steps · workout) with a legend underneath. */
+/** Four nested rings (food · water · steps · workout) with what they mean on top and a legend underneath. */
 export function DailyRings() {
   const { totals, goals, progress } = useTodaySummary();
   const { vol, volNum } = useUnits();
@@ -26,6 +26,12 @@ export function DailyRings() {
 
   return (
     <Card className="gap-5">
+      <View className="gap-1">
+        <Text variant="h2">Today&apos;s goals</Text>
+        <Text variant="bodySm" tone="muted">
+          Each ring fills up as you get closer to your daily goal.
+        </Text>
+      </View>
       <View className="items-center">
         <ProgressRing
           size={196}
@@ -53,10 +59,10 @@ export function DailyRings() {
             <View className="size-9 items-center justify-center rounded-full bg-background">
               <Icon icon={r.icon} size={18} color={r.color} />
             </View>
-            <View>
-              <Text variant="label">{r.value}</Text>
+            <View className="flex-1">
+              <Text variant="label">{r.label}</Text>
               <Text variant="caption" tone="muted" className="normal-case tracking-normal">
-                of {r.goal}
+                {r.value} of {r.goal}
               </Text>
             </View>
           </View>

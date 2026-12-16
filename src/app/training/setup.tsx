@@ -92,7 +92,7 @@ export default function TrainingSetup() {
     if (draft.reminder) await requestPlannerReminderPermission().catch(() => {});
     useTraining.getState().setPlan(draft);
     haptics.success();
-    toast.show({ message: "Your plan is in the weekly planner" });
+    toast.show({ message: "Your plan is in My Planner" });
     router.replace("/training");
   };
 

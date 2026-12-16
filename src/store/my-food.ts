@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { uid } from "@/lib/date";
+import { toDateKey, uid } from "@/lib/date";
 import type { FoodItem, MealType } from "@/types";
 
 import { persistOptions } from "./storage";
@@ -25,6 +25,9 @@ export type MyMeal = {
 type MyFoodState = {
   foods: MyFood[];
   meals: MyMeal[];
+  /** Saved meals the user marked as eaten, with the day they did (this device only). */
+  eatenOn: Record<string, string>;
+  markEaten: (mealId: string) => void;
   addFood: (f: Omit<FoodItem, "id">) => string;
   updateFood: (id: string, patch: Partial<Omit<FoodItem, "id">>) => void;
   removeFood: (id: string) => void;
@@ -39,6 +42,14 @@ export const useMyFood = create<MyFoodState>()(
     (set) => ({
       foods: [],
       meals: [],
+      eatenOn: {},
+      // Only today's marks matter, so older ones are dropped as we go.
+      markEaten: (mealId) =>
+        set((s) => {
+          const today = toDateKey();
+          const kept = Object.fromEntries(Object.entries(s.eatenOn).filter(([, day]) => day === today));
+          return { eatenOn: { ...kept, [mealId]: today } };
+        }),
       addFood: (f) => {
         const id = uid();
         set((s) => ({ foods: [{ ...f, id }, ...s.foods] }));

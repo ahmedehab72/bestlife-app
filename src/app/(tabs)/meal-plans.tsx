@@ -11,6 +11,7 @@ import { useMyFood, type MyMeal } from "@/store/my-food";
 import type { MealType } from "@/types";
 import { NutritionProgress } from "@/features/food/food-home";
 import { mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
+import { toDateKey } from "@/lib/date";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
 import { useDailyLog } from "@/store/daily-log";
@@ -21,8 +22,8 @@ export default function MealPlans() {
   const router = useRouter();
   const myMeals = useMyFood((s) => s.meals);
   const scroll = useRef<ScrollViewInstance>(null);
-  // Meals eaten from this page during this visit, so the button can show a tick.
-  const [eaten, setEaten] = useState<string[]>([]);
+  const eatenOn = useMyFood((s) => s.eatenOn);
+  const today = toDateKey();
   const [scheduling, setScheduling] = useState<MyMeal | null>(null);
 
   const [filter, setFilter] = useState<MealType | "all">("all");
@@ -33,7 +34,7 @@ export default function MealPlans() {
     const { addFoodToMeal } = useDailyLog.getState();
     for (const it of plan.items) addFoodToMeal(plan.type, it.foodId, it.servings);
     haptics.success();
-    if (plan.id) setEaten((ids) => [...ids, plan.id!]);
+    if (plan.id) useMyFood.getState().markEaten(plan.id);
     toast.show({ message: `${plan.name} logged as eaten: ${totalsFor(plan.items).calories} kcal added to today's ${mealLabel(plan.type).toLowerCase()}` });
   };
 
@@ -86,7 +87,7 @@ export default function MealPlans() {
                 </View>
                 <View className="flex-row gap-3">
                   <Button label="Add to planner" icon={CalendarDays} variant="soft" size="md" className="flex-1" onPress={() => setScheduling(meal)} />
-                  {eaten.includes(meal.id) ? (
+                  {eatenOn[meal.id] === today ? (
                     <Button label="Eaten" icon={Check} variant="soft" size="md" className="flex-1" disabled />
                   ) : (
                     <Button label="I ate this" icon={Check} variant="secondary" size="md" className="flex-1" onPress={() => add(meal)} />

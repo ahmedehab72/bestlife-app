@@ -11,6 +11,7 @@ import { ProgressCard } from "@/features/progress/progress-card";
 import { Timeline } from "@/features/today/timeline";
 import { WorkoutHero } from "@/features/today/workout-hero";
 import { useInbox } from "@/store/inbox";
+import { useUnreadReminders } from "@/store/reminder-history";
 import { useStreak } from "@/store/selectors";
 import { useUser } from "@/store/user";
 
@@ -19,7 +20,7 @@ export default function Home() {
   const router = useRouter();
   const user = useUser((s) => s.user);
   const streak = useStreak();
-  const unread = useInbox((s) => s.unread);
+  const unread = useInbox((s) => s.unread) + useUnreadReminders();
 
   const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
   const nextGlass = user ? nextGlassTime(new Date(), user.wakeTime, user.sleepTime) : null;

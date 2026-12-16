@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
+import { useReminderHistory } from "@/store/reminder-history";
 import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
 import { useTraining } from "@/store/training";
@@ -35,6 +36,7 @@ function resetLocalData() {
   useProgress.setState(useProgress.getInitialState(), true);
   useMyFood.setState(useMyFood.getInitialState(), true);
   useTraining.setState(useTraining.getInitialState(), true);
+  useReminderHistory.setState(useReminderHistory.getInitialState(), true);
 }
 
 async function handleSignedIn(session: Session) {

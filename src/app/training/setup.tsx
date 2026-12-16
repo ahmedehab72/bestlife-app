@@ -8,7 +8,7 @@ import { GYM_MUSCLES, MUSCLE_LABEL } from "@/data/gym-days";
 import { createPlan } from "@/features/train/plan-builder";
 import { rangeLabel } from "@/features/train/use-training";
 import { haptics } from "@/lib/haptics";
-import { requestPlannerReminderPermission, supportsLocalReminders } from "@/lib/notifications";
+import { requestPlannerReminderPermission } from "@/lib/notifications";
 import { defaultSplit, PLAN_WEEKS, sessionMinutes } from "@/lib/training";
 import { useTraining } from "@/store/training";
 import { useUser } from "@/store/user";
@@ -34,7 +34,7 @@ export default function TrainingSetup() {
   const [notes, setNotes] = useState("");
   const [hour, setHour] = useState("18");
   const [minute, setMinute] = useState("00");
-  const [reminder, setReminder] = useState(supportsLocalReminders);
+  const [reminder, setReminder] = useState(true);
   const [picks, setPicks] = useState<Record<number, MuscleGroup[]>>({});
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<TrainingPlan | null>(null);
@@ -88,8 +88,9 @@ export default function TrainingSetup() {
   const accept = async () => {
     if (!draft) return;
     setBusy(true);
-    const allowed = draft.reminder ? (await requestPlannerReminderPermission().catch(() => ({ allowed: false }))).allowed : false;
-    useTraining.getState().setPlan({ ...draft, reminder: allowed });
+    // Without permission the reminders still show on the Notifications page.
+    if (draft.reminder) await requestPlannerReminderPermission().catch(() => {});
+    useTraining.getState().setPlan(draft);
     haptics.success();
     toast.show({ message: "Your plan is in the weekly planner" });
     router.replace("/training");
@@ -244,7 +245,7 @@ export default function TrainingSetup() {
             <Input className="flex-1" label="Hour (0–23)" keyboardType="number-pad" value={hour} onChangeText={(t) => setHour(t.replace(/\D/g, "").slice(0, 2))} />
             <Input className="flex-1" label="Minute (0–59)" keyboardType="number-pad" value={minute} onChangeText={(t) => setMinute(t.replace(/\D/g, "").slice(0, 2))} />
           </View>
-          {supportsLocalReminders ? <Toggle label="Remind me on training days" checked={reminder} onChange={setReminder} /> : null}
+          <Toggle label="Remind me on training days" checked={reminder} onChange={setReminder} />
         </View>
       </Screen>
     </KeyboardAvoidingView>

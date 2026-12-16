@@ -43,7 +43,7 @@ export function CalendarEditor({ date, time, entry, onClose }: {
   const [query, setQuery] = useState("");
   const [hour, setHour] = useState(time.slice(0, 2));
   const [minute, setMinute] = useState(time.slice(3, 5));
-  const [reminder, setReminder] = useState(entry?.reminder ?? supportsLocalReminders);
+  const [reminder, setReminder] = useState(entry?.reminder ?? true);
   const [completed, setCompleted] = useState(entry?.completed ?? false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -77,14 +77,14 @@ export function CalendarEditor({ date, time, entry, onClose }: {
   const save = async () => {
     if (!validTime || saving || (kind !== "meal" && !title.trim())) return;
     setSaving(true);
-    let allowed = reminder;
+    let allowed = true;
     let exact = true;
     const wantsReminder = reminder && reminderApplies && supportsLocalReminders && scheduledAt > Date.now();
     if (wantsReminder) {
       ({ allowed, exact } = await requestPlannerReminderPermission().catch(() => ({ allowed: false, exact: false })));
     }
     const prefs = usePrefs.getState();
-    const changes = { date, time: selectedTime, reminder: allowed, completed };
+    const changes = { date, time: selectedTime, reminder, completed };
     if (entry?.scheduledWorkout) {
       prefs.updateScheduled(entry.id, changes);
     } else {
@@ -102,7 +102,7 @@ export function CalendarEditor({ date, time, entry, onClose }: {
     onClose();
     toast.show({
       message: wantsReminder && !allowed
-        ? "Saved without a reminder. Check notification permissions."
+        ? "Saved. The reminder will only show on the Notifications page."
         : wantsReminder && !exact
           ? "Saved. Android may deliver this reminder after the selected time."
           : entry ? "Changes saved" : "Added to your planner",
@@ -194,9 +194,7 @@ export function CalendarEditor({ date, time, entry, onClose }: {
           <Input className="flex-1" label="Minute (0–59)" keyboardType="number-pad" value={minute} onChangeText={(value) => setMinute(clockPart(value))} />
         </View>
         {entry ? <Toggle label="Mark as done" checked={completed} onChange={setCompleted} /> : null}
-        {reminderApplies ? supportsLocalReminders ? (
-          <Toggle label="Remind me at this time" checked={reminder} onChange={setReminder} />
-        ) : <Text variant="bodySm" tone="muted">Reminders are available in the mobile app.</Text> : null}
+        {reminderApplies ? <Toggle label="Remind me at this time" checked={reminder} onChange={setReminder} /> : null}
         <Button label={entry ? "Save changes" : "Add to planner"} block loading={saving} disabled={!validTime || (kind !== "meal" && !title.trim())} onPress={() => void save()} />
         {entry?.exerciseId ? (
           <Button label="Open workout" variant="secondary" disabled={saving} onPress={() => {

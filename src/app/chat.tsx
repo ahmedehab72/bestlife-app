@@ -200,7 +200,7 @@ export default function Chat() {
           allowed: false,
         }))
       : { allowed: false };
-    const n = planProposals(msg.log, date, allowed);
+    const n = planProposals(msg.log, date, true);
     if (!n) {
       setLogState(msg.id, "planning");
       return;
@@ -210,7 +210,7 @@ export default function Chat() {
     toast.show({
       message: allowed
         ? `Added to your planner${where}. We'll remind you at the time.`
-        : `Added to your planner${where}. Allow notifications to get reminded.`,
+        : `Added to your planner${where}. The reminder will show on the Notifications page.`,
     });
   };
 

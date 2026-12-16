@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Button, Card, Chip, Header, Icon, Screen, Text, Toggle, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { hasNotificationPermission, requestNotificationPermission } from "@/lib/notifications";
+import { hasNotificationPermission, requestNotificationPermission, supportsLocalReminders } from "@/lib/notifications";
 import { useSettings, type Reminder } from "@/store/settings";
 import { useUser } from "@/store/user";
 
@@ -40,8 +40,9 @@ export default function Reminders() {
   };
 
   const toggle = async (r: Reminder, enabled: boolean) => {
-    if (enabled && !allowed && !(await allow())) return;
+    // Without permission the reminder still shows on the Notifications page.
     update(r.id, { enabled });
+    if (enabled && !allowed && supportsLocalReminders) await allow();
   };
 
   const toggleDay = (r: Reminder, day: number) => {
@@ -54,10 +55,10 @@ export default function Reminders() {
     <Screen className="gap-5">
       <Header title="Reminders" />
 
-      {allowed === false ? (
+      {allowed === false && supportsLocalReminders ? (
         <Card tone="food" className="gap-3">
           <Text variant="label">Notifications are off</Text>
-          <Text variant="bodySm">Allow notifications so BestLife can remind you.</Text>
+          <Text variant="bodySm">Reminders only show on the Notifications page. Allow notifications to see them on your phone too.</Text>
           <Button label="Allow notifications" size="md" onPress={allow} />
         </Card>
       ) : null}

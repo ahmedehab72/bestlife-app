@@ -6,7 +6,9 @@ import type { Reminder } from "@/store/settings";
 import type { CalendarEntry, ScheduledWorkout } from "@/store/prefs";
 import { findExercise } from "@/lib/catalog";
 import { mealLabel } from "@/features/food/meal-types";
-import { plannerEntries } from "@/features/planner/entries";
+import { plannerEntries, type PlannerEntry } from "@/features/planner/entries";
+import type { ReminderContent, ReminderPlan } from "@/lib/reminder-history";
+import { reminderHistoryReady, useReminderHistory } from "@/store/reminder-history";
 
 const supported = Platform.OS !== "web";
 export const supportsLocalReminders = supported;
@@ -69,7 +71,39 @@ const toMinutes = (hhmm: string) => {
   return h * 60 + m;
 };
 
-type Slot = { title: string; body: string; minutes: number; days: number[] };
+type Slot = ReminderContent & { minutes: number; days: number[] };
+
+/** Calls `fn` when a reminder appears while the app is open. Returns the unsubscribe function. */
+export function onReminderShown(fn: () => void): () => void {
+  if (!supported) return () => {};
+  const sub = Notifications.addNotificationReceivedListener(fn);
+  return () => sub.remove();
+}
+
+let lastOpened = "";
+
+/** Calls `fn` when the user taps a reminder on the phone, including the tap that started the app. */
+export function onReminderOpened(
+  fn: (route: string | null, targetId?: string) => void,
+): () => void {
+  if (!supported) return () => {};
+  const handle = (res: Notifications.NotificationResponse | null) => {
+    if (!res) return;
+    // The tap that starts the app can be reported twice.
+    const key = `${res.notification.request.identifier}|${res.notification.date}`;
+    if (key === lastOpened) return;
+    lastOpened = key;
+    const data = res.notification.request.content.data ?? {};
+    fn(
+      typeof data.route === "string" ? data.route : null,
+      typeof data.targetId === "string" ? data.targetId : undefined,
+    );
+  };
+  handle(Notifications.getLastNotificationResponse());
+  Notifications.clearLastNotificationResponse();
+  const sub = Notifications.addNotificationResponseReceivedListener(handle);
+  return () => sub.remove();
+}
 
 /** Everything that should fire, expressed as (minute-of-day, days). */
 export function buildSlots(
@@ -89,6 +123,8 @@ export function buildSlots(
       const step = (r.everyHours ?? 2) * 60;
       for (let t = start + step; t < end; t += step) {
         slots.push({
+          type: "water",
+          route: "water",
           title: "Time for water",
           body: "Have a glass — your body will thank you.",
           minutes: t % (24 * 60),
@@ -97,6 +133,8 @@ export function buildSlots(
       }
     } else if (r.kind === "workout") {
       slots.push({
+        type: "workout",
+        route: "exercise",
         title: "Workout time",
         body: "Your workout is waiting. Let's move!",
         minutes: toMinutes(r.time),
@@ -104,6 +142,9 @@ export function buildSlots(
       });
     } else {
       slots.push({
+        type: "meal",
+        route: "add-food",
+        targetId: r.id, // breakfast / lunch / dinner
         title: r.label,
         body: "Take a moment to log your meal.",
         minutes: toMinutes(r.time),
@@ -138,12 +179,25 @@ async function replaceReminders(
   sleep: string,
   calendar: CalendarEntry[],
 ): Promise<void> {
-  if (!supported) return;
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  if (!(await hasNotificationPermission())) return;
-  await ensureChannel();
+  const plan = buildPlan(reminders, schedule, wake, sleep, calendar);
+  // The in-app Notifications page follows the schedule itself, so it also works on the web and when the
+  // phone isn't allowed to show notifications. Save what already fired before the plan is replaced.
+  await reminderHistoryReady();
+  useReminderHistory.getState().collect();
+  useReminderHistory.getState().setPlan(plan);
+  if (supported) await schedulePlan(plan);
+}
 
-  const events = plannerEntries(
+/** Every reminder the user's settings, planner and gym plan ask for. */
+function buildPlan(
+  reminders: Reminder[],
+  schedule: ScheduledWorkout[],
+  wake: string,
+  sleep: string,
+  calendar: PlannerEntry[],
+): ReminderPlan {
+  const once: ReminderPlan["once"] = [];
+  const entries = plannerEntries(
     calendar,
     schedule,
     (id) => findExercise(id)?.name,
@@ -152,35 +206,56 @@ async function replaceReminders(
     .sort(
       (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time),
     );
-
-  for (const s of events) {
+  for (const s of entries) {
     const [h, m] = s.time.split(":").map(Number);
     const when = new Date(`${s.date}T00:00:00`);
     when.setHours(h, m, 0, 0);
     if (when.getTime() <= Date.now()) continue;
+    once.push({
+      type: s.kind,
+      title: s.title,
+      body:
+        s.kind === "meal"
+          ? `${s.mealType ? mealLabel(s.mealType) : "Meal"} time: your planned meal is due now.`
+          : s.kind === "workout"
+            ? "Time for your workout."
+            : "Your planned activity is due now.",
+      route: s.planSession ? "training" : "planner",
+      targetId: s.id,
+      at: when.toISOString(),
+    });
+  }
+  return { once, repeating: buildSlots(reminders, wake, sleep) };
+}
+
+/** Replaces everything queued on the phone with the plan. */
+async function schedulePlan(plan: ReminderPlan): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+  if (!(await hasNotificationPermission())) return;
+  await ensureChannel();
+
+  const dataOf = (r: ReminderContent) => ({
+    route: r.route,
+    ...(r.targetId ? { targetId: r.targetId } : {}),
+  });
+
+  for (const r of plan.once) {
+    const date = new Date(r.at);
+    if (date.getTime() <= Date.now()) continue;
     await Notifications.scheduleNotificationAsync({
-      content: {
-        title: s.title,
-        body:
-          s.kind === "meal"
-            ? `${s.mealType ? mealLabel(s.mealType) : "Meal"} time: your planned meal is due now.`
-            : s.kind === "workout"
-              ? "Time for your workout."
-              : "Your planned activity is due now.",
-        sound: "default",
-      },
+      content: { title: r.title, body: r.body, sound: "default", data: dataOf(r) },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: when,
+        date,
         channelId: CHANNEL,
       },
     });
   }
 
-  for (const slot of buildSlots(reminders, wake, sleep)) {
+  for (const slot of plan.repeating) {
     const hour = Math.floor(slot.minutes / 60);
     const minute = slot.minutes % 60;
-    const content = { title: slot.title, body: slot.body };
+    const content = { title: slot.title, body: slot.body, data: dataOf(slot) };
     if (slot.days.length === 7) {
       await Notifications.scheduleNotificationAsync({
         content,

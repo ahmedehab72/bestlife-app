@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 
 import { ErrorState } from "@/components/ui";
 import { initAuth } from "@/features/auth/auth-sync";
-import { useInboxSync } from "@/features/notifications/use-inbox-sync";
+import { useInboxSync, useReminderTaps } from "@/features/notifications/use-inbox-sync";
 import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
@@ -16,6 +16,7 @@ import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
 import { useMyFood } from "@/store/my-food";
 import { useProgress } from "@/store/progress";
+import { useReminderHistory } from "@/store/reminder-history";
 import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
 import { useStoresHydrated } from "@/store/storage";
@@ -35,6 +36,7 @@ const PERSISTED_STORES = [
   useProgress,
   useMyFood,
   useTraining,
+  useReminderHistory,
 ];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */
@@ -72,6 +74,7 @@ export default function RootLayout() {
 
   useReminderSync(ready && isSignedIn);
   useInboxSync(ready && isSignedIn);
+  useReminderTaps(ready && isSignedIn && onboardingDone);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

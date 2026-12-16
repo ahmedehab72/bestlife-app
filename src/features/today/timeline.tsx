@@ -57,11 +57,20 @@ export function Timeline({ limit }: { limit?: number }) {
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   const shown = limit ? entries.slice(0, limit) : entries;
-  const hidden = entries.length - shown.length;
 
   return (
     <View className="gap-3">
-      <Text variant="h3">Today&apos;s log</Text>
+      <View className="flex-row items-center justify-between">
+        <Text variant="h3">Today&apos;s log</Text>
+        {/* On Home (a short list) this opens the full list, whether or not some entries are hidden. */}
+        {limit && entries.length > 0 ? (
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.push("/today")} className="active:opacity-70">
+            <Text variant="label" tone="accent">
+              See all ({entries.length})
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       {entries.length === 0 ? (
         <EmptyState
           icon={Plus}
@@ -82,13 +91,6 @@ export function Timeline({ limit }: { limit?: number }) {
               value={e.value}
             />
           ))}
-          {hidden > 0 ? (
-            <Pressable accessibilityRole="button" onPress={() => router.push("/today")} className="items-center py-2 active:opacity-70">
-              <Text variant="label" tone="accent">
-                See all ({entries.length})
-              </Text>
-            </Pressable>
-          ) : null}
         </View>
       )}
     </View>

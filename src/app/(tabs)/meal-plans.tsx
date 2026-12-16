@@ -9,7 +9,7 @@ import { Button, Card, Chip, EmptyState, Icon, Text, useToast } from "@/componen
 import { useMyFood } from "@/store/my-food";
 import type { MealPlan } from "@/data/meal-plans";
 import type { MealType } from "@/types";
-import { FoodHome } from "@/features/food/food-home";
+import { NutritionProgress } from "@/features/food/food-home";
 import { mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
 import { getFood, useMealPlans } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
@@ -43,7 +43,7 @@ export default function MealPlans() {
     <SafeAreaView style={{ flex: 1 }} className="bg-background" edges={["top"]}>
       <ScrollView ref={scroll} contentContainerClassName="gap-5 px-5 pb-36 pt-2" showsVerticalScrollIndicator={false}>
         <Button label="My Planner" icon={CalendarDays} variant="secondary" size="md" onPress={() => router.push("/planner")} />
-        <FoodHome />
+        <NutritionProgress />
 
         <View className="gap-3">
           <Text variant="h2">Browse meals</Text>
@@ -53,6 +53,12 @@ export default function MealPlans() {
               <Chip key={m.id} label={m.label} selected={filter === m.id} onPress={() => setFilter(m.id)} />
             ))}
           </View>
+          <Button
+            label="Create a meal"
+            icon={Plus}
+            block
+            onPress={() => router.push(filter === "all" ? "/create-meal" : { pathname: "/create-meal", params: { type: filter } })}
+          />
         </View>
 
         {plans.length > 0 ? (
@@ -78,7 +84,6 @@ export default function MealPlans() {
 
         <View className="gap-3">
           <Text variant="h2">My meals</Text>
-          <Button label="Create a meal" icon={Plus} variant="secondary" block onPress={() => router.push(filter === "all" ? "/create-meal" : { pathname: "/create-meal", params: { type: filter } })} />
           {shownMeals.length === 0 ? (
             <EmptyState
               icon={UtensilsCrossed}

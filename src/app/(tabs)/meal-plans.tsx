@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { CalendarDays, Pencil, Plus, UtensilsCrossed } from "lucide-react-native";
+import { Apple, CalendarDays, Check, Pencil, Plus, UtensilsCrossed } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -21,24 +21,25 @@ export default function MealPlans() {
   const router = useRouter();
   const myMeals = useMyFood((s) => s.meals);
   const scroll = useRef<ScrollViewInstance>(null);
+  // Meals eaten from this page during this visit, so the button can show a tick.
+  const [eaten, setEaten] = useState<string[]>([]);
   const [scheduling, setScheduling] = useState<MyMeal | null>(null);
 
   const [filter, setFilter] = useState<MealType | "all">("all");
   const fits = (m: { type: MealType }) => filter === "all" || m.type === filter;
   const shownMeals = myMeals.filter(fits);
 
-  const add = (plan: { name: string; type: MealType; items: { foodId: string; servings: number }[] }) => {
+  const add = (plan: { id?: string; name: string; type: MealType; items: { foodId: string; servings: number }[] }) => {
     const { addFoodToMeal } = useDailyLog.getState();
     for (const it of plan.items) addFoodToMeal(plan.type, it.foodId, it.servings);
     haptics.success();
-    toast.show({ message: `${plan.name} added to ${mealLabel(plan.type).toLowerCase()}` });
-    scroll.current?.scrollTo({ y: 0, animated: true });
+    if (plan.id) setEaten((ids) => [...ids, plan.id!]);
+    toast.show({ message: `${plan.name} logged as eaten: ${totalsFor(plan.items).calories} kcal added to today's ${mealLabel(plan.type).toLowerCase()}` });
   };
 
   return (
     <SafeAreaView style={{ flex: 1 }} className="bg-background" edges={["top"]}>
       <ScrollView ref={scroll} contentContainerClassName="gap-5 px-5 pb-36 pt-2" showsVerticalScrollIndicator={false}>
-        <Button label="My Planner" icon={CalendarDays} variant="secondary" size="md" onPress={() => router.push("/planner")} />
         <NutritionProgress />
 
         <View className="gap-3">
@@ -49,12 +50,15 @@ export default function MealPlans() {
               <Chip key={m.id} label={m.label} selected={filter === m.id} onPress={() => setFilter(m.id)} />
             ))}
           </View>
-          <Button
-            label="Create a meal"
-            icon={Plus}
-            block
-            onPress={() => router.push(filter === "all" ? "/create-meal" : { pathname: "/create-meal", params: { type: filter } })}
-          />
+          <View className="flex-row gap-3">
+            <Button
+              label="Create a meal"
+              icon={Plus}
+              className="flex-1"
+              onPress={() => router.push(filter === "all" ? "/create-meal" : { pathname: "/create-meal", params: { type: filter } })}
+            />
+            <Button label="Add food" icon={Apple} variant="secondary" className="flex-1" onPress={() => router.push("/create-food")} />
+          </View>
         </View>
 
         <View className="gap-3">
@@ -82,7 +86,11 @@ export default function MealPlans() {
                 </View>
                 <View className="flex-row gap-3">
                   <Button label="Add to planner" icon={CalendarDays} variant="soft" size="md" className="flex-1" onPress={() => setScheduling(meal)} />
-                  <Button label="Log now" icon={Plus} variant="secondary" size="md" className="flex-1" onPress={() => add(meal)} />
+                  {eaten.includes(meal.id) ? (
+                    <Button label="Eaten" icon={Check} variant="soft" size="md" className="flex-1" disabled />
+                  ) : (
+                    <Button label="I ate this" icon={Check} variant="secondary" size="md" className="flex-1" onPress={() => add(meal)} />
+                  )}
                 </View>
               </Card>
             ))

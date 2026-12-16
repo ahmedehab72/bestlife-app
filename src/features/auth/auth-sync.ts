@@ -2,6 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Alert, AppState } from "react-native";
 
 import { supabase } from "@/lib/supabase";
+import { resetAvatar } from "@/store/avatar";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
 import { usePrefs } from "@/store/prefs";
@@ -16,6 +17,7 @@ import { pullAndMergeLogs, startLogUploadSync } from "../sync/log-sync";
 import { syncState } from "../sync/sync-state";
 
 import { pullMyFood, startMyFoodSync } from "../food/my-food-sync";
+import { adoptAvatar, pushAvatar } from "../profile/avatar-sync";
 import { pullCheckins, startCheckinSync } from "../progress/checkin-sync";
 import { pullTraining, startTrainingSync } from "../train/training-sync";
 import { useMyFood } from "@/store/my-food";
@@ -37,6 +39,7 @@ function resetLocalData() {
   useMyFood.setState(useMyFood.getInitialState(), true);
   useTraining.setState(useTraining.getInitialState(), true);
   useReminderHistory.setState(useReminderHistory.getInitialState(), true);
+  resetAvatar();
 }
 
 async function handleSignedIn(session: Session) {
@@ -58,6 +61,7 @@ async function handleSignedIn(session: Session) {
         return;
       }
       useAccount.getState().set({ name: remote.name || metaName, email: remote.email });
+      adoptAvatar(email, remote.avatarPath);
 
       if (remote.onboardingDone && remote.user) {
         useUser.getState().setUser(remote.user);
@@ -92,6 +96,7 @@ async function handleSignedIn(session: Session) {
     }
 
     useSession.setState({ isSignedIn: true, userId: uid });
+    void pushAvatar();
   } finally {
     syncState.applyingRemote = false;
   }

@@ -1,12 +1,14 @@
 import { Link } from "expo-router";
+import { Image } from "expo-image";
 import { Mail, Phone, User } from "lucide-react-native";
 import { useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 
-import { Button, Checkbox, Input, Text } from "@/components/ui";
+import { Button, Checkbox, Icon, Input, Text } from "@/components/ui";
 import { AuthShell } from "@/features/auth/auth-shell";
 import { PasswordInput } from "@/features/auth/password-input";
 import { signUp } from "@/features/auth/auth-api";
+import { AvatarPicker } from "@/features/profile/avatar";
 import { SocialButtons } from "@/features/auth/social-buttons";
 import {
   validateEmail,
@@ -14,6 +16,7 @@ import {
   validatePassword,
   validatePhone,
 } from "@/features/auth/validation";
+import { useAvatar, type PickedPhoto } from "@/store/avatar";
 
 /** Public website that hosts the Terms and Privacy pages (set EXPO_PUBLIC_WEB_URL after deploying the web project). */
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, "");
@@ -21,6 +24,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, "");
 type Errors = { form?: string; notice?: string; name?: string; email?: string; phone?: string; password?: string; terms?: string };
 
 export default function SignUp() {
+  const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -40,9 +44,12 @@ export default function SignUp() {
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
     setLoading(true);
+    // There is no account to upload to yet: auth-sync picks the photo up once this email signs in.
+    useAvatar.setState({ signUp: photo ? { ...photo, email: email.trim().toLowerCase() } : null });
     const res = await signUp({ name, email, phone, password });
     setLoading(false);
     if (!res.ok) {
+      useAvatar.setState({ signUp: null });
       setErrors({ form: res.message });
     } else if (res.needsConfirmation) {
       setErrors({ notice: "Account created. Check your email to confirm it, then log in." });
@@ -52,6 +59,17 @@ export default function SignUp() {
 
   return (
     <AuthShell title="Create account" subtitle="Start building habits that stick.">
+      <AvatarPicker
+        hasPhoto={photo !== null}
+        hint="Add a photo (optional)"
+        onPick={setPhoto}
+        onRemove={() => setPhoto(null)}
+        preview={
+          <View className="size-24 items-center justify-center overflow-hidden rounded-full bg-pink">
+            {photo ? <Image source={{ uri: photo.uri }} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : <Icon icon={User} size={36} />}
+          </View>
+        }
+      />
       <Input label="Full name" icon={User} placeholder="Your name" value={name} onChangeText={setName} error={errors.name} autoComplete="name" />
       <Input
         label="Email"

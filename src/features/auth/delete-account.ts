@@ -1,6 +1,7 @@
 import { Alert } from "react-native";
 
 import { useToast } from "@/components/ui";
+import { deleteRemoteAvatar } from "@/features/profile/avatar-sync";
 import { supabase } from "@/lib/supabase";
 
 /** Returns a function that asks for confirmation, then permanently deletes the account. */
@@ -22,6 +23,7 @@ export function useConfirmDeleteAccount() {
               toast.show({ message: "Couldn't delete. Check your connection and try again." });
               return;
             }
+            await deleteRemoteAvatar();
             await supabase.auth.signOut({ scope: "local" });
           },
         },

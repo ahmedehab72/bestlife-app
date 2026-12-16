@@ -7,6 +7,7 @@ import { Icon, Text } from "@/components/ui";
 import { DailyRings } from "@/features/today/daily-rings";
 import { Greeting } from "@/features/today/greeting";
 import { nextGlassTime } from "@/features/today/next-reminder";
+import { Avatar } from "@/features/profile/avatar";
 import { ProgressCard } from "@/features/progress/progress-card";
 import { Timeline } from "@/features/today/timeline";
 import { WorkoutHero } from "@/features/today/workout-hero";
@@ -22,7 +23,6 @@ export default function Home() {
   const streak = useStreak();
   const unread = useInbox((s) => s.unread) + useUnreadReminders();
 
-  const initial = (user?.name ?? "?").trim().charAt(0).toUpperCase();
   const nextGlass = user ? nextGlassTime(new Date(), user.wakeTime, user.sleepTime) : null;
 
   return (
@@ -56,9 +56,9 @@ export default function Home() {
                 accessibilityRole="button"
                 accessibilityLabel="Profile"
                 onPress={() => router.push("/profile")}
-                className="size-11 items-center justify-center rounded-full bg-pink active:opacity-80"
+                className="active:opacity-80"
               >
-                <Text variant="h3">{initial}</Text>
+                <Avatar name={user?.name ?? ""} className="size-11" />
               </Pressable>
             </View>
           }

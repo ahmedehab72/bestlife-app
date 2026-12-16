@@ -33,7 +33,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "BestLife uses your photos for progress check-ins and to estimate calories in your meals.",
+          "photosPermission": "BestLife uses your photos for your profile picture, progress check-ins and to estimate calories in your meals.",
           "cameraPermission": "BestLife uses the camera to take your progress and meal photos."
         }
       ],

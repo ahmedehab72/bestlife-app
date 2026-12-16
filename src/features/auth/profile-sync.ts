@@ -21,6 +21,7 @@ type ProfileRow = {
   sleep_time: string;
   onboarding_done: boolean;
   banned: boolean;
+  avatar_path?: string | null;
 };
 
 type GoalsRow = {
@@ -33,7 +34,7 @@ type GoalsRow = {
   workout_minutes: number;
 };
 
-export type RemoteProfile = { user: User | null; onboardingDone: boolean; banned: boolean; name: string; email: string };
+export type RemoteProfile = { user: User | null; onboardingDone: boolean; banned: boolean; name: string; email: string; avatarPath?: string | null };
 
 /** Loads the profile (and builds a `User` once onboarding was completed). Throws on network errors. */
 export async function fetchProfile(userId: string, fallbackEmail: string): Promise<RemoteProfile> {
@@ -44,7 +45,7 @@ export async function fetchProfile(userId: string, fallbackEmail: string): Promi
   const email = data.email ?? fallbackEmail;
   const name = data.name ?? "";
   const complete = data.onboarding_done && data.sex && data.age && data.weight_kg && data.height_cm && data.activity && data.goal && data.level;
-  if (!complete) return { user: null, onboardingDone: false, banned: data.banned, name, email };
+  if (!complete) return { user: null, onboardingDone: false, banned: data.banned, name, email, avatarPath: data.avatar_path };
 
   const user: User = {
     name,
@@ -63,7 +64,7 @@ export async function fetchProfile(userId: string, fallbackEmail: string): Promi
     wakeTime: data.wake_time,
     sleepTime: data.sleep_time,
   };
-  return { user, onboardingDone: true, banned: data.banned, name, email };
+  return { user, onboardingDone: true, banned: data.banned, name, email, avatarPath: data.avatar_path };
 }
 
 export async function fetchGoals(userId: string): Promise<Goals | null> {

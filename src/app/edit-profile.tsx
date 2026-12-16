@@ -4,8 +4,11 @@ import { ScrollView, View } from "react-native";
 
 import { Button, Chip, Header, Input, Screen, SegmentedControl, Text, useToast } from "@/components/ui";
 import { validateName } from "@/features/auth/validation";
+import { Avatar, AvatarPicker } from "@/features/profile/avatar";
+import { setAvatar } from "@/features/profile/avatar-sync";
 import { GOAL_FOCUS_TO_TYPE } from "@/features/onboarding/draft";
 import { kgToUnit, unitToKg } from "@/lib/units";
+import { useAvatar } from "@/store/avatar";
 import { useGoals } from "@/store/goals";
 import { useUnits } from "@/store/settings";
 import { useUser } from "@/store/user";
@@ -47,6 +50,7 @@ export default function EditProfile() {
   const toast = useToast();
   const user = useUser((s) => s.user);
   const { weightUnit } = useUnits();
+  const hasPhoto = useAvatar((s) => s.photo !== null || (s.path !== null && !s.pending));
 
   const [name, setName] = useState(user?.name ?? "");
   const [age, setAge] = useState(String(user?.age ?? ""));
@@ -93,6 +97,13 @@ export default function EditProfile() {
   return (
     <Screen footer={<Button label="Save changes" block onPress={save} />} className="gap-5">
       <Header title="Edit profile" />
+      <AvatarPicker
+        hasPhoto={hasPhoto}
+        hint="Add a photo"
+        onPick={setAvatar}
+        onRemove={() => setAvatar(null)}
+        preview={<Avatar name={user.name} letter="h1" className="size-24" />}
+      />
       <Input label="Name" value={name} onChangeText={setName} error={errors.name} />
       <View className="flex-row gap-3">
         <Input className="flex-1" label="Age" value={age} keyboardType="number-pad" onChangeText={(t) => setAge(t.replace(/\D/g, "").slice(0, 2))} error={errors.age} />

@@ -10,6 +10,7 @@ import { useInboxSync, useReminderTaps } from "@/features/notifications/use-inbo
 import { useReminderSync } from "@/lib/use-reminder-sync";
 import { useAppFonts } from "@/lib/use-app-fonts";
 import { AppProviders } from "@/providers/app-providers";
+import { useAvatar } from "@/store/avatar";
 import { useCatalog } from "@/store/catalog";
 import { useDailyLog } from "@/store/daily-log";
 import { useGoals } from "@/store/goals";
@@ -37,6 +38,7 @@ const PERSISTED_STORES = [
   useMyFood,
   useTraining,
   useReminderHistory,
+  useAvatar,
 ];
 
 /** Catches render errors in any screen and offers a retry instead of a blank crash. */

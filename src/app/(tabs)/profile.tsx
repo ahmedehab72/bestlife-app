@@ -23,6 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Card, EmptyState, Icon, ListRow, Text } from "@/components/ui";
 import { useConfirmDeleteAccount } from "@/features/auth/delete-account";
+import { Avatar } from "@/features/profile/avatar";
 import { useSession } from "@/store/session";
 import { useUnits } from "@/store/settings";
 import { useUser } from "@/store/user";
@@ -83,9 +84,7 @@ export default function Profile() {
         {user ? (
           <Card className="gap-4">
             <View className="flex-row items-center gap-4">
-              <View className="size-16 items-center justify-center rounded-full bg-pink">
-                <Text variant="h1">{user.name.trim().charAt(0).toUpperCase()}</Text>
-              </View>
+              <Avatar name={user.name} letter="h1" className="size-16" />
               <View className="flex-1">
                 <Text variant="h2" numberOfLines={1}>
                   {user.name}

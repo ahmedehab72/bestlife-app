@@ -32,7 +32,9 @@ export default function TabsLayout() {
         <Tabs.Screen name="meal-plans" options={{ title: "My meals" }} />
         <Tabs.Screen name="exercise" options={{ title: "Exercise" }} />
         <Tabs.Screen name="progress" options={{ title: "Progress" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+        <Tabs.Screen name="calendar" options={{ title: "Schedule" }} />
+        {/* Reached from the avatar on Home, no longer a tab. */}
+        <Tabs.Screen name="profile" options={{ title: "Profile", href: null }} />
       </Tabs>
       <ChatFab />
       <QuickWaterSheet />

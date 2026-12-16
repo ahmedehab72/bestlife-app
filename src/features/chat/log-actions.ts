@@ -1,4 +1,5 @@
 import { getDrinkType } from "@/lib/catalog";
+import { usualMealTime } from "@/features/food/meal-types";
 import { addDays, formatShortDate, toDateKey } from "@/lib/date";
 import { useDailyLog } from "@/store/daily-log";
 import { useMyFood } from "@/store/my-food";
@@ -122,13 +123,6 @@ export function applyProposals(proposals: LogProposal[]) {
   }
 }
 
-/** Usual time of day for each meal, used when planning it. */
-const MEAL_TIME = {
-  breakfast: "08:00",
-  lunch: "13:00",
-  dinner: "20:00",
-  snack: "17:00",
-} as const;
 
 /** True when at least one proposal can go on the weekly planner (drinks can't). */
 export const canPlan = (proposals: LogProposal[]) =>
@@ -162,7 +156,7 @@ export function planProposals(
       kind: "meal",
       title: p.name,
       date: date ?? toDateKey(addDays(new Date(), Math.max(1, p.daysAhead))),
-      time: p.time ?? MEAL_TIME[p.meal],
+      time: p.time ?? usualMealTime(p.meal),
       reminder,
       completed: false,
       mealType: p.meal,

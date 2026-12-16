@@ -5,7 +5,9 @@ import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-nati
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, Card, Chip, EmptyState, Icon, Text, useToast } from "@/components/ui";
-import { useMyFood } from "@/store/my-food";
+import { MealPhoto } from "@/features/food/meal-photo";
+import { ScheduleMealSheet } from "@/features/food/schedule-meal";
+import { useMyFood, type MyMeal } from "@/store/my-food";
 import type { MealType } from "@/types";
 import { NutritionProgress } from "@/features/food/food-home";
 import { mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
@@ -19,6 +21,7 @@ export default function MealPlans() {
   const router = useRouter();
   const myMeals = useMyFood((s) => s.meals);
   const scroll = useRef<ScrollViewInstance>(null);
+  const [scheduling, setScheduling] = useState<MyMeal | null>(null);
 
   const [filter, setFilter] = useState<MealType | "all">("all");
   const fits = (m: { type: MealType }) => filter === "all" || m.type === filter;
@@ -65,6 +68,7 @@ export default function MealPlans() {
           ) : (
             shownMeals.map((meal) => (
               <Card key={meal.id} className="gap-3">
+                <MealPhoto photoUri={meal.photoUri} imagePath={meal.imagePath} className="h-[140px] w-full rounded-control" />
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="flex-1 gap-1">
                     <Text variant="h3">{meal.name}</Text>
@@ -76,12 +80,16 @@ export default function MealPlans() {
                     <Icon icon={Pencil} size={18} color="muted" />
                   </Pressable>
                 </View>
-                <Button label={`Add to ${mealLabel(meal.type).toLowerCase()}`} icon={Plus} variant="soft" block onPress={() => add(meal)} />
+                <View className="flex-row gap-3">
+                  <Button label="Add to planner" icon={CalendarDays} variant="soft" size="md" className="flex-1" onPress={() => setScheduling(meal)} />
+                  <Button label="Log now" icon={Plus} variant="secondary" size="md" className="flex-1" onPress={() => add(meal)} />
+                </View>
               </Card>
             ))
           )}
         </View>
       </ScrollView>
+      {scheduling ? <ScheduleMealSheet meal={scheduling} onClose={() => setScheduling(null)} /> : null}
     </SafeAreaView>
   );
 }

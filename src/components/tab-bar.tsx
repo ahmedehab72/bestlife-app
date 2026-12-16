@@ -1,6 +1,6 @@
 import type { Tabs } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { Dumbbell, House, User, Utensils } from "lucide-react-native";
+import { CalendarDays, Dumbbell, House, Utensils } from "lucide-react-native";
 import { Fragment, type ComponentProps } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,12 +16,12 @@ const TABS: Record<string, { label: string; icon: LucideIcon }> = {
   index: { label: "Home", icon: House },
   "meal-plans": { label: "My meals", icon: Utensils },
   exercise: { label: "Exercise", icon: Dumbbell },
-  profile: { label: "Profile", icon: User },
+  calendar: { label: "Schedule", icon: CalendarDays },
 };
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
-/** Forest-green floating bar: icon over label, hot-pink for the active tab (Home · My meals · Exercise · Profile). */
+/** Forest-green floating bar: icon over label, hot-pink for the active tab (Home · My meals · Exercise · Schedule). */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const forest = useColor("forest");
   const { bottom } = useSafeAreaInsets();

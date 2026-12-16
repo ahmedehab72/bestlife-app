@@ -28,7 +28,8 @@ function weekStart(date: Date) {
 
 type Selection = { date: string; time: string; entry?: PlannerEntry };
 
-export default function Planner() {
+/** The planner calendar. As a bottom-tab screen ("Schedule") it has no back button and leaves room for the floating bar. */
+export function PlannerScreen({ asTab = false }: { asTab?: boolean }) {
   const { entryId } = useLocalSearchParams<{ entryId?: string }>();
   const calendar = usePrefs((state) => state.calendar);
   const workouts = usePrefs((state) => state.schedule);
@@ -70,9 +71,9 @@ export default function Planner() {
 
   return (
     // flex must be in `style`: this SafeAreaView ignores className on native, which collapses the grid.
-    <SafeAreaView style={{ flex: 1 }} className="bg-background">
+    <SafeAreaView style={{ flex: 1, paddingBottom: asTab ? 96 : 0 }} className="bg-background">
       <View className="gap-4 px-4 pb-3">
-        <Header title="My Planner" />
+        <Header title={asTab ? "Schedule" : "My Planner"} hideBack={asTab} />
         <View className="flex-row items-center justify-between gap-2">
           <WeekArrow direction="previous" onPress={() => setWeek(addDays(week, -7))} />
           <View className="flex-1 items-center">
@@ -183,4 +184,8 @@ function WeekArrow({ direction, onPress }: { direction: "previous" | "next"; onP
       <Icon icon={direction === "previous" ? ChevronLeft : ChevronRight} size={20} />
     </Pressable>
   );
+}
+
+export default function Planner() {
+  return <PlannerScreen />;
 }

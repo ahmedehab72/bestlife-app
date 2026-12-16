@@ -14,6 +14,11 @@ export type MyMeal = {
   name: string;
   type: MealType;
   items: { foodId: string; servings: number }[];
+  /** Photo file on this device, and its type. */
+  photoUri?: string;
+  photoMime?: string;
+  /** The account's copy in the private photos bucket. */
+  imagePath?: string;
   synced?: boolean;
 };
 

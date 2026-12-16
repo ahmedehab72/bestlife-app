@@ -1,15 +1,19 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Check, Minus, Plus, Search, Trash2, X } from "lucide-react-native";
+import { Image } from "expo-image";
+import { Camera, Check, Minus, Plus, Search, Trash2, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { Button, Card, Chip, EmptyState, Header, Icon, Input, Screen, Text, useToast } from "@/components/ui";
 import { MEAL_TYPES, defaultMealType, isMealType } from "@/features/food/meal-types";
-import { deleteRemoteMeal } from "@/features/food/my-food-sync";
+import { MealPhoto } from "@/features/food/meal-photo";
+import { deleteRemoteMeal, removeMealPhoto } from "@/features/food/my-food-sync";
 import { getFood, useFoods } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
+import { pickPhoto } from "@/lib/user-photos";
+import type { PickedPhoto } from "@/store/avatar";
 import { useMyFood } from "@/store/my-food";
 import type { MealType } from "@/types";
 
@@ -27,6 +31,9 @@ export default function CreateMeal() {
   const [type, setType] = useState<MealType>(existing?.type ?? (isMealType(typeParam) ? typeParam : defaultMealType()));
   const [items, setItems] = useState<Item[]>(existing?.items ?? []);
   const [query, setQuery] = useState("");
+  // undefined = the saved photo stays, null = removed, otherwise a newly picked photo.
+  const [photo, setPhoto] = useState<PickedPhoto | null | undefined>(undefined);
+  const hasPhoto = photo ? true : photo === null ? false : !!(existing?.photoUri || existing?.imagePath);
 
   const q = query.trim().toLowerCase();
   const shown = useMemo(() => (q ? foods.filter((f) => f.name.toLowerCase().includes(q)) : foods), [foods, q]);
@@ -42,8 +49,21 @@ export default function CreateMeal() {
   const step = (foodId: string, d: number) =>
     setItems((cur) => cur.flatMap((i) => (i.foodId !== foodId ? [i] : i.servings + d <= 0 ? [] : [{ ...i, servings: i.servings + d }])));
 
+  const pick = async () => {
+    haptics.tap();
+    const res = await pickPhoto({ aspect: [16, 9], folder: "meal" }).catch(() => ({ error: "Couldn't open your photos. Please try again." }));
+    if (!res) return;
+    if ("error" in res) toast.show({ message: res.error });
+    else setPhoto(res);
+  };
+
   const save = () => {
-    const meal = { name: name.trim(), type, items };
+    const changed =
+      photo === undefined
+        ? {}
+        : { photoUri: photo?.uri, photoMime: photo?.mime, imagePath: undefined };
+    if (photo !== undefined && existing?.imagePath) void removeMealPhoto(existing.imagePath);
+    const meal = { name: name.trim(), type, items, ...changed };
     if (existing) useMyFood.getState().updateMeal(existing.id, meal);
     else useMyFood.getState().addMeal(meal);
     haptics.success();
@@ -60,7 +80,7 @@ export default function CreateMeal() {
         onPress: () => {
           if (!existing) return;
           useMyFood.getState().removeMeal(existing.id);
-          void deleteRemoteMeal(existing.id);
+          void deleteRemoteMeal(existing.id, existing.imagePath);
           router.back();
         },
       },
@@ -112,6 +132,39 @@ export default function CreateMeal() {
   return (
     <Screen className="gap-5" footer={<Button label={existing ? "Save changes" : "Save meal"} block disabled={!valid} onPress={save} />}>
       <Header title={existing ? "Edit meal" : "New meal"} />
+      <View className="gap-2">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={hasPhoto ? "Change photo" : "Add a photo"}
+          onPress={() => void pick()}
+          className="h-[168px] w-full items-center justify-center overflow-hidden rounded-[24px] border border-dashed border-line bg-surface active:opacity-80"
+        >
+          {photo ? (
+            <Image source={{ uri: photo.uri }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+          ) : photo === undefined && hasPhoto ? (
+            <MealPhoto photoUri={existing?.photoUri} imagePath={existing?.imagePath} className="h-full w-full" />
+          ) : (
+            <View className="items-center gap-2">
+              <Icon icon={Camera} size={28} color="muted" />
+              <Text tone="muted">Add a photo (optional)</Text>
+            </View>
+          )}
+        </Pressable>
+        {hasPhoto ? (
+          <View className="flex-row justify-center gap-6">
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void pick()}>
+              <Text variant="label" tone="accent">
+                Change photo
+              </Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setPhoto(null)}>
+              <Text variant="label" tone="accent">
+                Remove photo
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
       <Input label="Meal name" placeholder="e.g. My post-gym lunch" value={name} maxLength={120} onChangeText={setName} />
       <View className="gap-2">
         <Text variant="label">Which meal is it?</Text>

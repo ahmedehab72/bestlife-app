@@ -1,43 +1,11 @@
-import { Directory, File, Paths } from "expo-file-system";
-import * as ImagePicker from "expo-image-picker";
-import { Platform } from "react-native";
-
 import { uid as newId } from "@/lib/date";
 import { supabase } from "@/lib/supabase";
 import { useAvatar, type PickedPhoto } from "@/store/avatar";
+import { PHOTO_BUCKET as BUCKET, PHOTO_EXT as EXT, pickPhoto, readBytes, userPhotoUrl } from "@/lib/user-photos";
 import { useSession } from "@/store/session";
 
-const BUCKET = "avatars";
-const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const MAX_BYTES = 5 * 1024 * 1024;
-
-/** Opens the gallery with a square crop. Returns null when cancelled, or a message when the photo can't be used. */
-export async function pickAvatar(): Promise<PickedPhoto | { error: string } | null> {
-  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.6, allowsEditing: true, aspect: [1, 1] });
-  const asset = res.canceled ? null : res.assets[0];
-  if (!asset) return null;
-  const mime = asset.mimeType ?? "image/jpeg";
-  if (!EXT[mime]) return { error: "Choose a JPG, PNG or WebP photo." };
-  if (asset.fileSize && asset.fileSize > MAX_BYTES) return { error: "Choose a photo smaller than 5 MB." };
-  return { uri: keep(asset.uri, EXT[mime]), mime };
-}
-
-/** Copies the picked photo out of the temporary cache so it survives app restarts. */
-function keep(uri: string, ext: string): string {
-  if (Platform.OS === "web") return uri;
-  try {
-    const dir = new Directory(Paths.document, "avatar");
-    if (!dir.exists) dir.create({ intermediates: true });
-    const dest = new File(dir, `${newId()}.${ext}`);
-    new File(uri).copy(dest);
-    return dest.uri;
-  } catch {
-    return uri;
-  }
-}
-
-const readBytes = async (uri: string) =>
-  Platform.OS === "web" ? (await fetch(uri)).arrayBuffer() : new File(uri).arrayBuffer();
+/** Opens the gallery with a square crop. */
+export const pickAvatar = () => pickPhoto({ aspect: [1, 1], folder: "avatar" });
 
 /** Changes (or with null, removes) the signed-in user's photo: shown right away, uploaded in the background. */
 export function setAvatar(photo: PickedPhoto | null) {
@@ -103,17 +71,4 @@ export async function deleteRemoteAvatar() {
   if (path) await supabase.storage.from(BUCKET).remove([path]).catch(() => {});
 }
 
-/** Signed URLs for the private photo, reused until shortly before they expire. */
-const URL_SECONDS = 3600;
-let signed: { path: string; url: string; until: number } | null = null;
-export async function avatarUrl(path: string): Promise<string | null> {
-  if (signed?.path === path && signed.until > Date.now()) return signed.url;
-  try {
-    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, URL_SECONDS);
-    if (!data?.signedUrl) return null;
-    signed = { path, url: data.signedUrl, until: Date.now() + (URL_SECONDS - 300) * 1000 };
-    return signed.url;
-  } catch {
-    return null;
-  }
-}
+export const avatarUrl = userPhotoUrl;

@@ -19,3 +19,6 @@ export function defaultMealType(now: Date = new Date()): MealType {
 }
 
 export const isMealType = (v: unknown): v is MealType => MEAL_TYPES.some((m) => m.id === v);
+
+/** Usual time of day for each meal ("HH:mm"), used as the default when planning it. */
+export const usualMealTime = (t: MealType): string => ({ breakfast: "08:00", lunch: "13:00", dinner: "20:00", snack: "17:00" })[t];

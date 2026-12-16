@@ -158,7 +158,10 @@ export default function Schedule() {
             <View className="gap-3">
               <Text variant="h3">Upcoming</Text>
               {upcoming.map((s) => (
-                <SwipeRow key={s.id} onDelete={() => removeScheduled(s.id)}>
+                <SwipeRow key={s.id} onDelete={() => {
+                  removeScheduled(s.id);
+                  toast.show({ message: "Workout removed from your schedule" });
+                }}>
                   <ListRow
                     title={getExercise(s.exerciseId)?.name ?? "Workout"}
                     subtitle={`${s.date}${s.reminder ? " · reminder on" : ""}`}

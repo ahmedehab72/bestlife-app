@@ -5,7 +5,7 @@ import { ScrollView, View } from "react-native";
 
 import { drinkIcon } from "@/components/drink-icons";
 import { SwipeRow } from "@/components/swipe-row";
-import { Card, Chip, EmptyState, Header, ListRow, Screen, Text } from "@/components/ui";
+import { Card, Chip, EmptyState, Header, ListRow, Screen, Text, useToast } from "@/components/ui";
 import { getDrinkType } from "@/lib/catalog";
 import { timeLabel } from "@/features/water/water-home";
 import { cn } from "@/lib/cn";
@@ -17,9 +17,11 @@ const MIX_COLORS = ["bg-water", "bg-sage", "bg-food", "bg-pink", "bg-forest"];
 
 export default function DrinkLog() {
   const router = useRouter();
+  const toast = useToast();
   const day = useDayLog();
   const { vol } = useUnits();
   const removeDrink = useDailyLog((s) => s.removeDrink);
+  const addDrink = useDailyLog((s) => s.addDrink);
   const [filter, setFilter] = useState<string | null>(null);
 
   const byType = new Map<string, number>();
@@ -69,7 +71,10 @@ export default function DrinkLog() {
             {drinks.map((d) => {
               const type = getDrinkType(d.typeId);
               return (
-                <SwipeRow key={d.id} onDelete={() => removeDrink(d.id)}>
+                <SwipeRow key={d.id} onDelete={() => {
+                  removeDrink(d.id);
+                  toast.show({ message: "Drink removed", actionLabel: "Undo", onAction: () => addDrink(d.typeId, d.amountMl, undefined, new Date(d.at)) });
+                }}>
                   <ListRow
                     icon={drinkIcon(type?.icon ?? "Droplet")}
                     iconTone="water"

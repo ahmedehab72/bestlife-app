@@ -21,7 +21,7 @@ import { Fragment } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Card, EmptyState, Icon, ListRow, Text } from "@/components/ui";
+import { Button, Card, EmptyState, Icon, ListRow, Text, useToast } from "@/components/ui";
 import { useConfirmDeleteAccount } from "@/features/auth/delete-account";
 import { Avatar } from "@/features/profile/avatar";
 import { useSession } from "@/store/session";
@@ -71,6 +71,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 export default function Profile() {
   const router = useRouter();
+  const toast = useToast();
   const user = useUser((s) => s.user);
   const signOut = useSession((s) => s.signOut);
   const confirmDelete = useConfirmDeleteAccount();
@@ -128,7 +129,10 @@ export default function Profile() {
         ))}
 
         <View className="gap-2">
-          <Button label="Log out" icon={LogOut} variant="secondary" block onPress={signOut} />
+          <Button label="Log out" icon={LogOut} variant="secondary" block onPress={() => {
+              void signOut();
+              toast.show({ message: "Logged out" });
+            }} />
           <Button label="Delete account" icon={Trash2} variant="ghost" block onPress={confirmDelete} />
         </View>
         <Text variant="bodySm" tone="muted" className="text-center">

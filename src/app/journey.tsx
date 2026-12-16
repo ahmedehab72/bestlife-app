@@ -3,7 +3,7 @@ import { Camera, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react-nat
 import { useState } from "react";
 import { Alert, Pressable, View, useWindowDimensions } from "react-native";
 
-import { Button, Card, EmptyState, Header, Icon, ProgressBar, Screen, Text } from "@/components/ui";
+import { Button, Card, EmptyState, Header, Icon, ProgressBar, Screen, Text, useToast } from "@/components/ui";
 import { CheckinPhoto } from "@/features/progress/checkin-photo";
 import { deleteRemoteCheckin } from "@/features/progress/checkin-sync";
 import { PhotoViewer } from "@/features/progress/photo-viewer";
@@ -17,6 +17,7 @@ import type { Checkin } from "@/types";
 /** Progress journey: weight curve, goal progress and a timeline of every check-in with photos. */
 export default function Journey() {
   const router = useRouter();
+  const toast = useToast();
   const { width } = useWindowDimensions();
   const { weight } = useUnits();
   const j = useJourney();
@@ -32,6 +33,7 @@ export default function Journey() {
         onPress: () => {
           useProgress.getState().removeCheckin(c.id);
           void deleteRemoteCheckin(c);
+          toast.show({ message: "Check-in deleted" });
         },
       },
     ]);

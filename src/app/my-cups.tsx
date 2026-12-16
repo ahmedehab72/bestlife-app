@@ -3,10 +3,11 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { SwipeRow } from "@/components/swipe-row";
-import { Button, EmptyState, Header, Input, ListRow, Screen, Text } from "@/components/ui";
+import { Button, EmptyState, Header, Input, ListRow, Screen, Text, useToast } from "@/components/ui";
 import { usePrefs } from "@/store/prefs";
 
 export default function MyCups() {
+  const toast = useToast();
   const cups = usePrefs((s) => s.cups);
   const addCup = usePrefs((s) => s.addCup);
   const removeCup = usePrefs((s) => s.removeCup);
@@ -18,6 +19,7 @@ export default function MyCups() {
 
   const add = () => {
     addCup(name.trim(), amount);
+    toast.show({ message: `${name.trim()} saved to your cups` });
     setName("");
     setMl("");
   };
@@ -42,7 +44,10 @@ export default function MyCups() {
           <EmptyState icon={CupSoda} title="No cups saved" description="Add the sizes you drink from." className="py-4" />
         ) : (
           cups.map((c) => (
-            <SwipeRow key={c.id} onDelete={() => removeCup(c.id)}>
+            <SwipeRow key={c.id} onDelete={() => {
+              removeCup(c.id);
+              toast.show({ message: `${c.name} removed` });
+            }}>
               <ListRow icon={CupSoda} iconTone="water" title={c.name} value={`${c.ml} ml`} />
             </SwipeRow>
           ))

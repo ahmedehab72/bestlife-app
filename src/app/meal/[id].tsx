@@ -3,7 +3,7 @@ import { Minus, Plus, Trash2, UtensilsCrossed } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
 import { SwipeRow } from "@/components/swipe-row";
-import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
+import { Button, Card, EmptyState, Header, Icon, Screen, Text, useToast } from "@/components/ui";
 import { getFood } from "@/lib/catalog";
 import { mealLabel } from "@/features/food/meal-types";
 import { useDailyLog } from "@/store/daily-log";
@@ -11,6 +11,7 @@ import { useDailyLog } from "@/store/daily-log";
 export default function MealDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const toast = useToast();
   const logs = useDailyLog((s) => s.logs);
 
   const found = Object.values(logs)
@@ -32,8 +33,10 @@ export default function MealDetail() {
 
   const setServings = (foodId: string, servings: number) =>
     setMealItems(meal.id, meal.items.map((it) => (it.foodId === foodId ? { ...it, servings } : it)), date);
-  const removeItem = (foodId: string) =>
+  const removeItem = (foodId: string) => {
     setMealItems(meal.id, meal.items.filter((it) => it.foodId !== foodId), date);
+    toast.show({ message: `${getFood(foodId)?.name ?? "Food"} removed` });
+  };
 
   return (
     <Screen
@@ -52,6 +55,7 @@ export default function MealDetail() {
             block
             onPress={() => {
               setMealItems(meal.id, [], date);
+              toast.show({ message: `${mealLabel(meal.type)} deleted` });
               router.back();
             }}
           />

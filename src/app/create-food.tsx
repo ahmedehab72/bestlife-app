@@ -53,6 +53,7 @@ export default function CreateFood() {
           if (!existing) return;
           useMyFood.getState().removeFood(existing.id);
           void deleteRemoteFood(existing.id);
+          toast.show({ message: `${existing.name} deleted` });
           router.back();
         },
       },

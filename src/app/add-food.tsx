@@ -3,7 +3,7 @@ import { Heart, Pencil, Plus, Search, UtensilsCrossed } from "lucide-react-nativ
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { Button, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
+import { Button, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text, useToast } from "@/components/ui";
 import { getFood, useFoods } from "@/lib/catalog";
 import { defaultMealType, isMealType, mealLabel } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
@@ -16,6 +16,7 @@ type Tab = "mine" | "favorites" | "all";
 export default function AddFood() {
   const FOODS = useFoods();
   const router = useRouter();
+  const toast = useToast();
   const params = useLocalSearchParams<{ meal?: string }>();
   // Foods have no category: the meal only says where the chosen food is logged (from the screen that opened this one, else by time of day).
   const meal: MealType = isMealType(params.meal) ? params.meal : defaultMealType();
@@ -96,6 +97,7 @@ export default function AddFood() {
                 onPress={() => {
                   haptics.select();
                   toggleFavorite(f.id);
+                  toast.show({ message: favorites.includes(f.id) ? `${f.name} removed from favorites` : `${f.name} added to favorites` });
                 }}
                 className="size-12 items-center justify-center"
               >

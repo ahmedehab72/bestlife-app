@@ -81,6 +81,7 @@ export default function CreateMeal() {
           if (!existing) return;
           useMyFood.getState().removeMeal(existing.id);
           void deleteRemoteMeal(existing.id, existing.imagePath);
+          toast.show({ message: `${existing.name} deleted` });
           router.back();
         },
       },

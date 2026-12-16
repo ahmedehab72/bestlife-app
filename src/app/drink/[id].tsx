@@ -3,7 +3,7 @@ import { Minus, Plus, Trash2 } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
 import { drinkIcon } from "@/components/drink-icons";
-import { Button, Card, EmptyState, Header, Icon, Screen, Text } from "@/components/ui";
+import { Button, Card, EmptyState, Header, Icon, Screen, Text, useToast } from "@/components/ui";
 import { DRINK_FACTS } from "@/data/drinks";
 import { getDrinkType } from "@/lib/catalog";
 import { useDailyLog } from "@/store/daily-log";
@@ -20,6 +20,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 export default function DrinkDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const toast = useToast();
   const logs = useDailyLog((s) => s.logs);
 
   const found = Object.values(logs)
@@ -58,6 +59,7 @@ export default function DrinkDetail() {
           block
           onPress={() => {
             removeDrink(drink.id, date);
+            toast.show({ message: "Drink deleted" });
             router.back();
           }}
         />

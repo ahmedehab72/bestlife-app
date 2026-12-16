@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { Heart } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
-import { Icon, Text } from "@/components/ui";
+import { Icon, Text, useToast } from "@/components/ui";
 import { exerciseImage } from "@/data/exercises";
 import { haptics } from "@/lib/haptics";
 import { usePrefs } from "@/store/prefs";
@@ -15,6 +15,7 @@ const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanc
 /** Photo card used in the Home carousel: heart to favorite, level and duration underneath. */
 export function ExerciseCard({ exercise }: { exercise: Exercise }) {
   const router = useRouter();
+  const toast = useToast();
   const favorite = usePrefs((s) => s.favoriteExercises.includes(exercise.id));
   const toggle = usePrefs((s) => s.toggleFavoriteExercise);
 
@@ -36,6 +37,7 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
           onPress={() => {
             haptics.select();
             toggle(exercise.id);
+            toast.show({ message: favorite ? `${exercise.name} removed from favorites` : `${exercise.name} added to favorites` });
           }}
           hitSlop={8}
           className="absolute right-2 top-2 size-8 items-center justify-center rounded-full bg-surface/90"

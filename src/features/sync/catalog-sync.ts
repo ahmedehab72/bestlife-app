@@ -26,7 +26,8 @@ async function syncFoods() {
     .eq("active", true)
     .order("sort", { ascending: true })
     .order("name", { ascending: true });
-  if (error || !data || data.length === 0) return;
+  // An empty list is a real answer here (users add their own foods), so it replaces what the device had.
+  if (error || !data) return;
   useCatalog.getState().setFoods(
     (data as FoodItem[]).map((r) => ({
       id: r.id, name: r.name, serving: r.serving, calories: Number(r.calories),

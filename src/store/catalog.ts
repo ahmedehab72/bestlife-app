@@ -3,7 +3,6 @@ import { persist } from "zustand/middleware";
 
 import { DRINK_TYPES } from "@/data/drinks";
 import { EXERCISES } from "@/data/exercises";
-import { FOODS } from "@/data/foods";
 import { MEAL_PLANS, type MealPlan } from "@/data/meal-plans";
 import type { DrinkType, Exercise, FoodItem, Move } from "@/types";
 
@@ -19,7 +18,7 @@ type CatalogState = {
   /** Drink catalogue (bundled list until the server's arrives). */
   drinkTypes: DrinkType[];
   setDrinkTypes: (list: DrinkType[]) => void;
-  /** Food database (bundled list until the server's arrives). */
+  /** Shared food database from the dashboard. Empty by default: users add their own foods. */
   foods: FoodItem[];
   setFoods: (list: FoodItem[]) => void;
   /** Suggested meal plans (bundled list until the server's arrives). */
@@ -36,11 +35,15 @@ export const useCatalog = create<CatalogState>()(
       setMoves: (moves) => set({ moves }),
       drinkTypes: DRINK_TYPES,
       setDrinkTypes: (drinkTypes) => set({ drinkTypes }),
-      foods: FOODS,
+      foods: [],
       setFoods: (foods) => set({ foods }),
       mealPlans: MEAL_PLANS,
       setMealPlans: (mealPlans) => set({ mealPlans }),
     }),
-    persistOptions("catalog"),
+    persistOptions("catalog", {
+      // Version 1: the bundled foods are gone. Devices that saved the old list drop it.
+      version: 1,
+      migrate: (state) => ({ ...(state as object), foods: [] }) as never,
+    }),
   ),
 );

@@ -20,8 +20,7 @@ export default function AddFood() {
   const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());
   const [query, setQuery] = useState("");
   const mineIds = useMyFood((s) => s.foods);
-  // Opens on the user's own foods; before they have created any, on the full list.
-  const [tab, setTab] = useState<Tab>(() => (useMyFood.getState().foods.length > 0 ? "mine" : "all"));
+  const [tab, setTab] = useState<Tab>("mine");
   const isMine = (id: string) => mineIds.some((f) => f.id === id);
   const favorites = usePrefs((s) => s.favoriteFoods);
   const toggleFavorite = usePrefs((s) => s.toggleFavorite);
@@ -61,7 +60,7 @@ export default function AddFood() {
         <EmptyState
           icon={q ? Search : tab === "favorites" ? Heart : UtensilsCrossed}
           title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : "No foods of your own yet"}
-          description={q ? "Tap \"Create your own food\" to add it." : tab === "favorites" ? "Tap the heart on a food to save it." : tab === "mine" ? "Foods you create show up here." : undefined}
+          description={q ? "Tap \"Create your own food\" to add it." : tab === "favorites" ? "Tap the heart on a food to save it." : tab === "mine" ? "Foods you create show up here." : "Tap \"Create your own food\" to add one."}
           className="py-6"
         />
       ) : (

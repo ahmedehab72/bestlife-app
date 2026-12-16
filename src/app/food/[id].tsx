@@ -44,7 +44,7 @@ export default function FoodPortion() {
       <Header />
       <View className="gap-1">
         <Text variant="h1">{food.name}</Text>
-        <Text tone="muted">1 serving = {food.serving}</Text>
+        {food.serving === "1 serving" ? null : <Text tone="muted">1 serving = {food.serving}</Text>}
       </View>
 
       <View className="items-center gap-4">

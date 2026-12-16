@@ -18,19 +18,19 @@ export default function CreateFood() {
   const existing = useMyFood((s) => s.foods.find((f) => f.id === id));
 
   const [name, setName] = useState(existing?.name ?? "");
-  const [serving, setServing] = useState(existing?.serving ?? "1 serving");
   const [calories, setCalories] = useState(existing ? String(existing.calories) : "");
   const [protein, setProtein] = useState(existing ? String(existing.protein) : "");
   const [carbs, setCarbs] = useState(existing ? String(existing.carbs) : "");
   const [fat, setFat] = useState(existing ? String(existing.fat) : "");
 
   const kcal = parseFloat(calories);
-  const valid = name.trim().length > 0 && serving.trim().length > 0 && Number.isFinite(kcal) && kcal >= 0 && kcal <= 5000;
+  const valid = name.trim().length > 0 && Number.isFinite(kcal) && kcal >= 0 && kcal <= 5000;
 
   const save = () => {
     const food = {
       name: name.trim(),
-      serving: serving.trim(),
+      // One serving is always one. Foods saved earlier with their own wording keep it.
+      serving: existing?.serving ?? "1 serving",
       calories: Math.round(kcal * 10) / 10,
       protein: parseFloat(protein) || 0,
       carbs: parseFloat(carbs) || 0,
@@ -61,9 +61,8 @@ export default function CreateFood() {
   return (
     <Screen className="gap-4" footer={<Button label={existing ? "Save changes" : "Save food"} block disabled={!valid} onPress={save} />}>
       <Header title={existing ? "Edit food" : "New food"} />
-      <Text tone="muted">Add anything you eat that isn&apos;t in the list. Only you can see it.</Text>
+      <Text tone="muted">Add anything you eat that isn&apos;t in the list. Enter the numbers for one serving. Only you can see it.</Text>
       <Input label="Name" placeholder="e.g. Koshary" value={name} maxLength={120} onChangeText={setName} />
-      <Input label="One serving is" placeholder="e.g. 1 plate, 100 g" value={serving} maxLength={60} onChangeText={setServing} />
       <Input label="Calories (kcal)" placeholder="0" keyboardType="decimal-pad" value={calories} onChangeText={(t) => setCalories(num(t))} />
       <View className="flex-row gap-3">
         <View className="flex-1">

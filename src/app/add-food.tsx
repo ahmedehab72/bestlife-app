@@ -1,18 +1,17 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Heart, Pencil, Plus, Search, UtensilsCrossed } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { Button, Chip, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
 import { getFood, useFoods } from "@/lib/catalog";
 import { defaultMealType, isMealType, mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
-import { useDailyLog } from "@/store/daily-log";
 import { useMyFood } from "@/store/my-food";
 import { usePrefs } from "@/store/prefs";
 import type { FoodItem, MealType } from "@/types";
 
-type Tab = "recent" | "mine" | "favorites" | "all";
+type Tab = "mine" | "favorites" | "all";
 
 export default function AddFood() {
   const FOODS = useFoods();
@@ -20,31 +19,21 @@ export default function AddFood() {
   const params = useLocalSearchParams<{ meal?: string }>();
   const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<Tab>(isMealType(params.meal) ? "mine" : "recent");
-
-  const logs = useDailyLog((s) => s.logs);
   const mineIds = useMyFood((s) => s.foods);
+  // Opens on the user's own foods; before they have created any, on the full list.
+  const [tab, setTab] = useState<Tab>(() => (useMyFood.getState().foods.length > 0 ? "mine" : "all"));
   const isMine = (id: string) => mineIds.some((f) => f.id === id);
   const favorites = usePrefs((s) => s.favoriteFoods);
   const toggleFavorite = usePrefs((s) => s.toggleFavorite);
 
-  const recent = useMemo(() => {
-    const meals = Object.values(logs).flatMap((d) => d.meals).sort((a, b) => b.at.localeCompare(a.at));
-    const ids: string[] = [];
-    for (const m of meals) for (const it of m.items) if (!ids.includes(it.foodId)) ids.push(it.foodId);
-    return ids.slice(0, 15).map(getFood).filter((f): f is FoodItem => !!f);
-  }, [logs]);
-
   const q = query.trim().toLowerCase();
   const list: FoodItem[] = q
     ? FOODS.filter((f) => f.name.toLowerCase().includes(q))
-    : tab === "recent"
-      ? recent
-      : tab === "mine"
-        ? mineIds
-        : tab === "favorites"
-          ? favorites.map(getFood).filter((f): f is FoodItem => !!f)
-          : FOODS;
+    : tab === "mine"
+      ? mineIds
+      : tab === "favorites"
+        ? favorites.map(getFood).filter((f): f is FoodItem => !!f)
+        : FOODS;
 
   return (
     <Screen className="gap-4">
@@ -59,7 +48,6 @@ export default function AddFood() {
       {q ? null : (
         <SegmentedControl
           options={[
-            { value: "recent", label: "Recent" },
             { value: "mine", label: "My foods" },
             { value: "favorites", label: "Favorites" },
             { value: "all", label: "All" },
@@ -72,7 +60,7 @@ export default function AddFood() {
       {list.length === 0 ? (
         <EmptyState
           icon={q ? Search : tab === "favorites" ? Heart : UtensilsCrossed}
-          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : tab === "mine" ? "No foods of your own yet" : "Nothing here yet"}
+          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : "No foods of your own yet"}
           description={q ? "Tap \"Create your own food\" to add it." : tab === "favorites" ? "Tap the heart on a food to save it." : tab === "mine" ? "Foods you create show up here." : undefined}
           className="py-6"
         />

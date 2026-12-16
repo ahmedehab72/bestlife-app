@@ -14,14 +14,14 @@ import { haptics } from "@/lib/haptics";
 
 const TABS: Record<string, { label: string; icon: LucideIcon }> = {
   index: { label: "Home", icon: House },
-  "meal-plans": { label: "Food", icon: Utensils },
+  "meal-plans": { label: "My meals", icon: Utensils },
   exercise: { label: "Exercise", icon: Dumbbell },
   profile: { label: "Profile", icon: User },
 };
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
-/** Forest-green floating bar: icon over label, hot-pink for the active tab (Home · Food · Exercise · Profile). */
+/** Forest-green floating bar: icon over label, hot-pink for the active tab (Home · My meals · Exercise · Profile). */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const forest = useColor("forest");
   const { bottom } = useSafeAreaInsets();
@@ -55,7 +55,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
           return (
             <Fragment key={route.key}>
-              {/* The water button sits in the middle of the bar, between Food and Exercise. */}
+              {/* The water button sits in the middle of the bar, between My meals and Exercise. */}
               {route.name === "exercise" ? <WaterNavButton /> : null}
               <Pressable
                 accessibilityRole="tab"

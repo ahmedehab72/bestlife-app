@@ -3,9 +3,9 @@ import { Heart, Pencil, Plus, Search, UtensilsCrossed } from "lucide-react-nativ
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { Button, Chip, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
+import { Button, EmptyState, Header, Icon, Input, Screen, SegmentedControl, Text } from "@/components/ui";
 import { getFood, useFoods } from "@/lib/catalog";
-import { defaultMealType, fitsMeal, isMealType, mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
+import { defaultMealType, isMealType, mealLabel } from "@/features/food/meal-types";
 import { haptics } from "@/lib/haptics";
 import { useMyFood } from "@/store/my-food";
 import { usePrefs } from "@/store/prefs";
@@ -17,7 +17,8 @@ export default function AddFood() {
   const FOODS = useFoods();
   const router = useRouter();
   const params = useLocalSearchParams<{ meal?: string }>();
-  const [meal, setMeal] = useState<MealType>(isMealType(params.meal) ? params.meal : defaultMealType());
+  // Foods have no category: the meal only says where the chosen food is logged (from the screen that opened this one, else by time of day).
+  const meal: MealType = isMealType(params.meal) ? params.meal : defaultMealType();
   const [query, setQuery] = useState("");
   const mineIds = useMyFood((s) => s.foods);
   const [tab, setTab] = useState<Tab>("mine");
@@ -26,21 +27,21 @@ export default function AddFood() {
   const toggleFavorite = usePrefs((s) => s.toggleFavorite);
 
   const q = query.trim().toLowerCase();
-  // Searching looks at every food; the tabs only show foods that belong to the chosen meal.
   const list: FoodItem[] = q
     ? FOODS.filter((f) => f.name.toLowerCase().includes(q))
-    : (tab === "mine" ? mineIds : tab === "favorites" ? favorites.map(getFood).filter((f): f is FoodItem => !!f) : FOODS).filter((f) => fitsMeal(f, meal));
+    : tab === "mine"
+      ? mineIds
+      : tab === "favorites"
+        ? favorites.map(getFood).filter((f): f is FoodItem => !!f)
+        : FOODS;
 
   return (
-    <Screen className="gap-4">
+    <Screen
+      className="gap-4"
+      footer={<Button label="Create your own food" icon={Plus} block onPress={() => router.push("/create-food")} />}
+    >
       <Header title={`Add to ${mealLabel(meal).toLowerCase()}`} hideBack right={<Button label="Close" variant="ghost" size="sm" onPress={() => router.back()} />} />
       <Input icon={Search} placeholder="Search foods" value={query} onChangeText={setQuery} returnKeyType="search" />
-      <Button label="Create your own food" icon={Plus} variant="secondary" size="md" block onPress={() => router.push({ pathname: "/create-food", params: { meal } })} />
-      <View className="flex-row flex-wrap gap-2">
-        {MEAL_TYPES.map((m) => (
-          <Chip key={m.id} label={m.label} selected={meal === m.id} onPress={() => setMeal(m.id)} />
-        ))}
-      </View>
       {q ? null : (
         <SegmentedControl
           options={[
@@ -56,8 +57,8 @@ export default function AddFood() {
       {list.length === 0 ? (
         <EmptyState
           icon={q ? Search : tab === "favorites" ? Heart : UtensilsCrossed}
-          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : `No ${mealLabel(meal).toLowerCase()} foods yet`}
-          description={q ? "Tap \"Create your own food\" to add it." : tab === "favorites" ? "Tap the heart on a food to save it." : tab === "mine" ? "Foods you create for this meal show up here." : "Tap \"Create your own food\" to add one."}
+          title={q ? "No foods found" : tab === "favorites" ? "No favorites yet" : "No foods of your own yet"}
+          description={q ? "Tap \"Create your own food\" to add it." : tab === "favorites" ? "Tap the heart on a food to save it." : tab === "mine" ? "Foods you create show up here." : "Tap \"Create your own food\" to add one."}
           className="py-6"
         />
       ) : (

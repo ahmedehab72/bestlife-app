@@ -1,15 +1,16 @@
 import { useRouter } from "expo-router";
 import { CalendarDays, Pencil, Plus, UtensilsCrossed } from "lucide-react-native";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Photo } from "@/components/photo";
-import { Button, Card, EmptyState, Icon, Text, useToast } from "@/components/ui";
+import { Button, Card, Chip, EmptyState, Icon, Text, useToast } from "@/components/ui";
 import { useMyFood } from "@/store/my-food";
 import type { MealPlan } from "@/data/meal-plans";
+import type { MealType } from "@/types";
 import { FoodHome } from "@/features/food/food-home";
-import { mealLabel } from "@/features/food/meal-types";
+import { mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
 import { getFood, useMealPlans } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
@@ -25,7 +26,10 @@ export default function MealPlans() {
   const myMeals = useMyFood((s) => s.meals);
   const scroll = useRef<ScrollViewInstance>(null);
 
-  const plans = mealPlans.filter((p) => p.goals.includes(goal));
+  const [filter, setFilter] = useState<MealType | "all">("all");
+  const fits = (m: { type: MealType }) => filter === "all" || m.type === filter;
+  const plans = mealPlans.filter((p) => p.goals.includes(goal) && fits(p));
+  const shownMeals = myMeals.filter(fits);
 
   const add = (plan: Pick<MealPlan, "name" | "type" | "items">) => {
     const { addFoodToMeal } = useDailyLog.getState();
@@ -40,6 +44,16 @@ export default function MealPlans() {
       <ScrollView ref={scroll} contentContainerClassName="gap-5 px-5 pb-36 pt-2" showsVerticalScrollIndicator={false}>
         <Button label="My Planner" icon={CalendarDays} variant="secondary" size="md" onPress={() => router.push("/planner")} />
         <FoodHome />
+
+        <View className="gap-3">
+          <Text variant="h2">Browse meals</Text>
+          <View className="flex-row flex-wrap gap-2">
+            <Chip label="All" selected={filter === "all"} onPress={() => setFilter("all")} />
+            {MEAL_TYPES.map((m) => (
+              <Chip key={m.id} label={m.label} selected={filter === m.id} onPress={() => setFilter(m.id)} />
+            ))}
+          </View>
+        </View>
 
         {plans.length > 0 ? (
           <View className="gap-3">
@@ -64,11 +78,15 @@ export default function MealPlans() {
 
         <View className="gap-3">
           <Text variant="h2">My meals</Text>
-          <Button label="Create a meal" icon={Plus} variant="secondary" block onPress={() => router.push("/create-meal")} />
-          {myMeals.length === 0 ? (
-            <EmptyState icon={UtensilsCrossed} title="No saved meals yet" description="Save meals you eat regularly to add them again." />
+          <Button label="Create a meal" icon={Plus} variant="secondary" block onPress={() => router.push(filter === "all" ? "/create-meal" : { pathname: "/create-meal", params: { type: filter } })} />
+          {shownMeals.length === 0 ? (
+            <EmptyState
+              icon={UtensilsCrossed}
+              title={filter === "all" ? "No saved meals yet" : `No ${mealLabel(filter).toLowerCase()} meals yet`}
+              description={filter === "all" ? "Save meals you eat regularly to add them again." : "Create a meal and pick this meal type to find it here."}
+            />
           ) : (
-            myMeals.map((meal) => (
+            shownMeals.map((meal) => (
               <Card key={meal.id} className="gap-3">
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="flex-1 gap-1">

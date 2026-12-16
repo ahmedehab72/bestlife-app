@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
 import { BottomSheet, Button, Chip, Input, Text, Toggle, useToast } from "@/components/ui";
-import { defaultMealType, fitsMeal, mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
+import { defaultMealType, mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
 import { useExercises } from "@/lib/catalog";
 import { formatShortDate, toDateKey } from "@/lib/date";
 import { requestPlannerReminderPermission, supportsLocalReminders } from "@/lib/notifications";
@@ -58,7 +58,7 @@ export function CalendarEditor({ date, time, entry, onClose }: {
   const search = query.trim().toLowerCase();
   const options = kind === "meal" ? [
     ...myMeals.filter((meal) => meal.type === mealType).map((meal) => ({ kind: "savedMeal", id: meal.id, name: meal.name, detail: `Saved ${mealLabel(mealType).toLowerCase()}` })),
-    ...myFoods.filter((food) => fitsMeal(food, mealType)).map((food) => ({ kind: "food", id: food.id, name: food.name, detail: "My food" })),
+    ...myFoods.map((food) => ({ kind: "food", id: food.id, name: food.name, detail: "My food" })),
   ] : [...exercises]
     .sort((a, b) => Number(preferredWorkouts.has(b.id)) - Number(preferredWorkouts.has(a.id)))
     .map((exercise) => ({ kind: "workout", id: exercise.id, name: exercise.name, detail: preferredWorkouts.has(exercise.id) ? "My workouts" : undefined }));
@@ -132,8 +132,7 @@ export function CalendarEditor({ date, time, entry, onClose }: {
                 {MEAL_TYPES.map((option) => <Chip key={option.id} label={option.label} selected={mealType === option.id} onPress={() => {
                   if (mealType === option.id) return;
                   setMealType(option.id);
-                  const chosenFood = mealChoice?.kind === "food" ? myFoods.find((food) => food.id === mealChoice.id) : undefined;
-                  if (mealChoice?.kind === "savedMeal" || (chosenFood && !fitsMeal(chosenFood, option.id))) {
+                  if (mealChoice?.kind === "savedMeal") {
                     setMealChoice(null);
                     setTitle("");
                   }

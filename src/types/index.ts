@@ -217,8 +217,6 @@ export type FoodItem = {
   protein: number;
   carbs: number;
   fat: number;
-  /** Meals this food belongs to. Missing or empty = every meal (foods saved before categories existed). */
-  meals?: MealType[];
 };
 
 export type Meal = {

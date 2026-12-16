@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { Button, Card, Chip, Header, Icon, Input, Screen, Text, useToast } from "@/components/ui";
-import { MEAL_TYPES, defaultMealType } from "@/features/food/meal-types";
+import { MEAL_TYPES, defaultMealType, isMealType } from "@/features/food/meal-types";
 import { deleteRemoteMeal } from "@/features/food/my-food-sync";
 import { getFood, useFoods } from "@/lib/catalog";
 import { haptics } from "@/lib/haptics";
@@ -16,14 +16,14 @@ type Item = { foodId: string; servings: number };
 
 /** Build your own meal from foods (shared or your own) so you can log it in one tap. */
 export default function CreateMeal() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, type: typeParam } = useLocalSearchParams<{ id?: string; type?: string }>();
   const router = useRouter();
   const toast = useToast();
   const foods = useFoods();
   const existing = useMyFood((s) => s.meals.find((m) => m.id === id));
 
   const [name, setName] = useState(existing?.name ?? "");
-  const [type, setType] = useState<MealType>(existing?.type ?? defaultMealType());
+  const [type, setType] = useState<MealType>(existing?.type ?? (isMealType(typeParam) ? typeParam : defaultMealType()));
   const [items, setItems] = useState<Item[]>(existing?.items ?? []);
   const [query, setQuery] = useState("");
 
@@ -68,10 +68,16 @@ export default function CreateMeal() {
     <Screen className="gap-5" footer={<Button label={existing ? "Save changes" : "Save meal"} block disabled={!valid} onPress={save} />}>
       <Header title={existing ? "Edit meal" : "New meal"} />
       <Input label="Meal name" placeholder="e.g. My post-gym lunch" value={name} maxLength={120} onChangeText={setName} />
-      <View className="flex-row flex-wrap gap-2">
-        {MEAL_TYPES.map((m) => (
-          <Chip key={m.id} label={m.label} selected={type === m.id} onPress={() => setType(m.id)} />
-        ))}
+      <View className="gap-2">
+        <Text variant="label">Which meal is it?</Text>
+        <View className="flex-row flex-wrap gap-2">
+          {MEAL_TYPES.map((m) => (
+            <Chip key={m.id} label={m.label} selected={type === m.id} onPress={() => setType(m.id)} />
+          ))}
+        </View>
+        <Text variant="bodySm" tone="muted">
+          You will find it under this meal in Meals.
+        </Text>
       </View>
 
       <View className="gap-3">

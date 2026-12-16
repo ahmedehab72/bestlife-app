@@ -41,8 +41,8 @@ export function hrefFor(route: string | null, targetId?: string): Href | null {
       return { pathname: "/training/day/[id]", params: { id: targetId } };
     if (route === "planner")
       return { pathname: "/planner", params: { entryId: targetId } };
-    // Meal reminders ("Log lunch") open the My meals page.
-    if (route === "add-food") return "/meal-plans";
+    // Meal reminders ("Log lunch") open My meals on that meal type.
+    if (route === "add-food") return { pathname: "/meal-plans", params: { type: targetId } };
   }
   return ROUTE_HREF[route] ?? null;
 }

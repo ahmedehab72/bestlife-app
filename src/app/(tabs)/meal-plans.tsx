@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Apple, CalendarDays, Check, Pencil, Plus, UtensilsCrossed } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
@@ -10,7 +10,7 @@ import { ScheduleMealSheet } from "@/features/food/schedule-meal";
 import { useMyFood, type MyMeal } from "@/store/my-food";
 import type { MealType } from "@/types";
 import { NutritionProgress } from "@/features/food/food-home";
-import { mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
+import { isMealType, mealLabel, MEAL_TYPES } from "@/features/food/meal-types";
 import { toDateKey } from "@/lib/date";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
@@ -26,7 +26,15 @@ export default function MealPlans() {
   const today = toDateKey();
   const [scheduling, setScheduling] = useState<MyMeal | null>(null);
 
-  const [filter, setFilter] = useState<MealType | "all">("all");
+  // A meal reminder opens this page with ?type=lunch, so that meal type is already selected.
+  const { type } = useLocalSearchParams<{ type?: string }>();
+  const [filter, setFilter] = useState<MealType | "all">(isMealType(type) ? type : "all");
+  // The tab stays mounted, so a later reminder tap changes the param without remounting.
+  const [seenType, setSeenType] = useState(type);
+  if (type !== seenType) {
+    setSeenType(type);
+    if (isMealType(type)) setFilter(type);
+  }
   const fits = (m: { type: MealType }) => filter === "all" || m.type === filter;
   const shownMeals = myMeals.filter(fits);
 

@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Minus, Plus, Search, Trash2, X } from "lucide-react-native";
+import { Check, Minus, Plus, Search, Trash2, X } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
-import { Button, Card, Chip, Header, Icon, Input, Screen, Text, useToast } from "@/components/ui";
+import { Button, Card, Chip, EmptyState, Header, Icon, Input, Screen, Text, useToast } from "@/components/ui";
 import { MEAL_TYPES, defaultMealType, isMealType } from "@/features/food/meal-types";
 import { deleteRemoteMeal } from "@/features/food/my-food-sync";
 import { getFood, useFoods } from "@/lib/catalog";
+import { cn } from "@/lib/cn";
 import { haptics } from "@/lib/haptics";
 import { totalsFor } from "@/lib/nutrition";
 import { useMyFood } from "@/store/my-food";
@@ -14,7 +15,7 @@ import type { MealType } from "@/types";
 
 type Item = { foodId: string; servings: number };
 
-/** Build your own meal from foods (shared or your own) so you can log it in one tap. */
+/** Build a meal by ticking foods from your list, so you can log it in one tap. */
 export default function CreateMeal() {
   const { id, type: typeParam } = useLocalSearchParams<{ id?: string; type?: string }>();
   const router = useRouter();
@@ -28,14 +29,15 @@ export default function CreateMeal() {
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
-  const results = useMemo(() => (q ? foods.filter((f) => f.name.toLowerCase().includes(q)).slice(0, 8) : []), [foods, q]);
+  const shown = useMemo(() => (q ? foods.filter((f) => f.name.toLowerCase().includes(q)) : foods), [foods, q]);
+  // Foods this meal uses that were deleted since: still listed, so they can be removed.
+  const missing = items.filter((i) => !foods.some((f) => f.id === i.foodId));
   const totals = totalsFor(items);
   const valid = name.trim().length > 0 && items.length > 0;
 
-  const add = (foodId: string) => {
+  const toggle = (foodId: string) => {
     haptics.select();
-    setItems((cur) => (cur.some((i) => i.foodId === foodId) ? cur.map((i) => (i.foodId === foodId ? { ...i, servings: i.servings + 1 } : i)) : [...cur, { foodId, servings: 1 }]));
-    setQuery("");
+    setItems((cur) => (cur.some((i) => i.foodId === foodId) ? cur.filter((i) => i.foodId !== foodId) : [...cur, { foodId, servings: 1 }]));
   };
   const step = (foodId: string, d: number) =>
     setItems((cur) => cur.flatMap((i) => (i.foodId !== foodId ? [i] : i.servings + d <= 0 ? [] : [{ ...i, servings: i.servings + d }])));
@@ -64,6 +66,49 @@ export default function CreateMeal() {
       },
     ]);
 
+  const row = (foodId: string) => {
+    const food = getFood(foodId);
+    const item = items.find((i) => i.foodId === foodId);
+    return (
+      <View key={foodId} className={cn("flex-row items-center gap-3 rounded-card border bg-surface p-3", item ? "border-forest" : "border-line")}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: !!item }}
+          accessibilityLabel={food?.name ?? "Unknown food"}
+          onPress={() => toggle(foodId)}
+          className="flex-1 flex-row items-center gap-3 active:opacity-70"
+        >
+          <View className={cn("size-7 items-center justify-center rounded-full border", item ? "border-pink bg-pink" : "border-line bg-background")}>
+            {item ? <Icon icon={Check} size={16} color="forest" /> : null}
+          </View>
+          <View className="flex-1">
+            <Text variant="label" numberOfLines={1}>
+              {food?.name ?? "Food no longer available"}
+            </Text>
+            {food ? (
+              <Text variant="caption" tone="muted" className="normal-case tracking-normal">
+                {Math.round(food.calories * (item?.servings ?? 1))} kcal · {food.serving}
+              </Text>
+            ) : null}
+          </View>
+        </Pressable>
+        {item ? (
+          <View className="flex-row items-center gap-2">
+            <Pressable accessibilityLabel="Less" onPress={() => step(foodId, -0.5)} className="size-9 items-center justify-center rounded-full border border-line">
+              <Icon icon={item.servings <= 0.5 ? X : Minus} size={16} />
+            </Pressable>
+            <Text variant="label" className="w-8 text-center">
+              {item.servings}
+            </Text>
+            <Pressable accessibilityLabel="More" onPress={() => step(foodId, 0.5)} className="size-9 items-center justify-center rounded-full border border-line">
+              <Icon icon={Plus} size={16} />
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
   return (
     <Screen className="gap-5" footer={<Button label={existing ? "Save changes" : "Save meal"} block disabled={!valid} onPress={save} />}>
       <Header title={existing ? "Edit meal" : "New meal"} />
@@ -76,51 +121,34 @@ export default function CreateMeal() {
           ))}
         </View>
         <Text variant="bodySm" tone="muted">
-          You will find it under this meal in Meals.
+          You will find it under this meal in My meals.
         </Text>
       </View>
 
       <View className="gap-3">
-        <Text variant="h3">Foods</Text>
-        {items.length === 0 ? <Text tone="muted">Search below and tap a food to add it.</Text> : null}
-        {items.map((it) => {
-          const f = getFood(it.foodId);
-          return (
-            <View key={it.foodId} className="flex-row items-center gap-2 rounded-card border border-line bg-surface p-3">
-              <View className="flex-1">
-                <Text variant="label" numberOfLines={1}>
-                  {f?.name ?? "Unknown food"}
-                </Text>
-                <Text variant="caption" tone="muted" className="normal-case tracking-normal">
-                  {f ? `${Math.round(f.calories * it.servings)} kcal · ${f.serving}` : ""}
-                </Text>
-              </View>
-              <Pressable accessibilityLabel="Less" onPress={() => step(it.foodId, -0.5)} className="size-9 items-center justify-center rounded-full border border-line">
-                <Icon icon={it.servings <= 0.5 ? X : Minus} size={16} />
-              </Pressable>
-              <Text variant="label" className="w-8 text-center">
-                {it.servings}
-              </Text>
-              <Pressable accessibilityLabel="More" onPress={() => step(it.foodId, 0.5)} className="size-9 items-center justify-center rounded-full border border-line">
-                <Icon icon={Plus} size={16} />
-              </Pressable>
-            </View>
-          );
-        })}
-        <Input icon={Search} placeholder="Search foods to add" value={query} onChangeText={setQuery} returnKeyType="search" />
-        {results.map((f) => (
-          <Pressable key={f.id} accessibilityRole="button" onPress={() => add(f.id)} className="flex-row items-center justify-between rounded-control border border-line bg-surface px-4 py-3 active:opacity-70">
-            <Text variant="label" className="flex-1" numberOfLines={1}>
-              {f.name}
-            </Text>
-            <Text variant="bodySm" tone="muted">
-              {f.calories} kcal
-            </Text>
-          </Pressable>
-        ))}
-        {q && results.length === 0 ? (
-          <Button label="Create this food" variant="secondary" size="md" onPress={() => router.push("/create-food")} />
-        ) : null}
+        <View className="flex-row items-baseline justify-between">
+          <Text variant="h3">Choose your foods</Text>
+          <Text variant="bodySm" tone="muted">
+            {items.length} selected
+          </Text>
+        </View>
+        {foods.length > 0 ? <Input icon={Search} placeholder="Search your foods" value={query} onChangeText={setQuery} returnKeyType="search" /> : null}
+        {foods.length === 0 && missing.length === 0 ? (
+          <EmptyState
+            icon={Plus}
+            title="No foods yet"
+            description="Create the foods you eat first, then tick them here to build a meal."
+            actionLabel="Create your own food"
+            onAction={() => router.push("/create-food")}
+            className="py-4"
+          />
+        ) : (
+          <View className="gap-2">
+            {shown.map((f) => row(f.id))}
+            {missing.map((i) => row(i.foodId))}
+            {q && shown.length === 0 ? <Text tone="muted">No foods match your search.</Text> : null}
+          </View>
+        )}
       </View>
 
       {items.length > 0 ? (

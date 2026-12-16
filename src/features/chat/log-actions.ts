@@ -105,6 +105,7 @@ function ensureFood(p: FoodProposal): string {
     mine.addFood({
       name: p.name,
       serving: "as logged",
+      meals: [p.meal],
       calories: p.calories,
       protein: p.protein,
       carbs: p.carbs,

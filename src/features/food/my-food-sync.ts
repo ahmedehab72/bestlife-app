@@ -24,7 +24,7 @@ export async function pushMyFood() {
     const pendingFoods = foods.filter((f) => !f.synced);
     if (pendingFoods.length) {
       const { error } = await supabase.from("user_foods").upsert(
-        pendingFoods.map((f) => ({ id: f.id, user_id: uid, name: f.name, serving: f.serving, calories: f.calories, protein: f.protein, carbs: f.carbs, fat: f.fat })),
+        pendingFoods.map((f) => ({ id: f.id, user_id: uid, name: f.name, serving: f.serving, meals: f.meals?.length ? f.meals : null, calories: f.calories, protein: f.protein, carbs: f.carbs, fat: f.fat })),
       );
       if (!error) useMyFood.setState((s) => ({ foods: s.foods.map((f) => (pendingFoods.some((p) => p.id === f.id && JSON.stringify(p) === JSON.stringify(f)) ? { ...f, synced: true } : f)) }));
     }
@@ -68,7 +68,7 @@ export async function pullMyFood() {
     foods: [
       ...s.foods,
       ...(foods.data ?? []).filter((r) => !haveF.has(r.id)).map((r) => ({
-        id: r.id, name: r.name, serving: r.serving, calories: Number(r.calories), protein: Number(r.protein), carbs: Number(r.carbs), fat: Number(r.fat), synced: true,
+        id: r.id, name: r.name, serving: r.serving, ...(r.meals?.length ? { meals: r.meals } : {}), calories: Number(r.calories), protein: Number(r.protein), carbs: Number(r.carbs), fat: Number(r.fat), synced: true,
       })),
     ],
     meals: [

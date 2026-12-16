@@ -18,4 +18,7 @@ export function defaultMealType(now: Date = new Date()): MealType {
   return "snack";
 }
 
+/** Whether a food belongs in this meal (foods without a category fit every meal). */
+export const fitsMeal = (food: { meals?: MealType[] }, meal: MealType) => !food.meals?.length || food.meals.includes(meal);
+
 export const isMealType = (v: unknown): v is MealType => MEAL_TYPES.some((m) => m.id === v);
